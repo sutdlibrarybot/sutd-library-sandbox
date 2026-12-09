@@ -458,7 +458,7 @@ function mount(root: HTMLElement): void {
   };
   ["Applied", "AI", "at"].forEach((word, index) => addWord(lineA, word, index));
   addWord(lineB, "SUTD", 3, true);
-  const library = h("span", { class: "word-in" }, h("span", { class: "accent-text" }, "Library"), ".");
+  const library = h("span", { class: "word-in" }, h("span", { class: "accent-text" }, "Library"));
   library.style.animationDelay = `${90 + 4 * 70}ms`;
   lineB.append(h("span", { class: "word" }, library));
   title.append(lineA, lineB);
