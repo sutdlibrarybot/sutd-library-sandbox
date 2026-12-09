@@ -1,36 +1,82 @@
 
-/* Laptop and short-screen tuning. Desktop (1920 wide, taller than 900px) is untouched. */
-
-/* Headline: also scale with viewport height, keeping side breathing room. */
-.hero h1.reveal-title {
-  font-size: min(72px, calc((100vw - 140px) / 12.3), max(44px, 8.6vh));
-}
-
-/* Short laptop screens: compact hero, tighter bars, card 01 above the fold. */
-@media (max-height: 900px) and (min-width: 761px) {
-  .hero {
-    min-height: 0;
-    padding-top: clamp(58px, 9.5vh, 72px);
-    padding-bottom: clamp(14px, 2.6vh, 26px);
+/* Keep phones exactly as in 5d692e7 (that build's headline rule applied to all widths). */
+@media (max-width: 760px) {
+  .hero h1.reveal-title {
+    font-size: min(72px, calc((100vw - 140px) / 12.3), max(44px, 8.6vh));
   }
-  .hero h1.reveal-title { margin: clamp(8px, 1.4vh, 14px) 0 clamp(6px, 1vh, 10px); }
-  .lede { font-size: clamp(16px, 2.3vh, 21px); }
-  .hero-meta { margin-top: clamp(10px, 1.8vh, 18px); }
-  .marquee-track { padding: clamp(6px, 1vh, 9px) 0; }
-  .wrap { padding-top: clamp(12px, 2vh, 22px); }
-  .filters { padding: clamp(8px, 1.3vh, 14px) 0 clamp(10px, 1.6vh, 18px); }
-  .count { padding-top: clamp(6px, 1vh, 12px); }
 }
 
-/* Narrow laptop widths (e.g. 150% Windows scaling): keep side margins airy,
-   scale card type and padding gently rather than shrinking uniformly. */
-@media (max-width: 1366px) and (min-width: 761px) {
+/* Proportional laptop/desktop scaling.
+   --s = how much the 1920x1080 desktop design shrinks to fit this viewport
+   (limited by width or height, whichever is tighter). Hero type and gaps are
+   desktop pixel values times --s, so laptop views keep desktop proportions.
+   At 1920x1080, --s = 1 (unchanged). Mobile (<= 760px) is excluded. */
+
+@media (min-width: 761px) {
+  :root {
+    --s: min(1, calc(100vw / 1920px), calc(100vh / 1080px));
+    --s-label: max(var(--s), 0.82);
+  }
+
+  /* Content column: 1180px on desktop = 61.46% of the 1920 width. */
   .wrap,
   .foot {
-    padding-left: max(clamp(32px, 4vw, 48px), env(safe-area-inset-left));
-    padding-right: max(clamp(32px, 4vw, 48px), env(safe-area-inset-right));
+    width: min(100%, 61.4583vw);
+    padding-left: max(calc(28px * var(--s)), env(safe-area-inset-left));
+    padding-right: max(calc(28px * var(--s)), env(safe-area-inset-right));
   }
-  .card { padding: clamp(22px, 2.6vw, 30px); }
-  .card h2 { font-size: clamp(30px, 3.2vw, 40px); }
-  .pitch { font-size: clamp(16px, 1.45vw, 18px); }
+  .wrap { padding-top: calc(22px * var(--s)); }
+
+  /* Hero: 432px tall on desktop = 40% of 1080. Top padding keeps clear of the nav pill. */
+  .hero {
+    min-height: calc(432px * var(--s));
+    padding-top: calc(72px * var(--s));
+    padding-bottom: calc(28px * var(--s));
+  }
+  .eyebrow,
+  .hero-meta { font-size: calc(11px * var(--s-label)); }
+  .hero h1.reveal-title {
+    font-size: calc(72px * var(--s));
+    margin: calc(14px * var(--s)) 0 calc(10px * var(--s));
+  }
+  .lede { font-size: calc(21px * var(--s)); }
+  .hero-meta { margin-top: calc(18px * var(--s)); }
+
+  /* Top nav pill scales with the design (desktop: 46px tall, 10px from top). */
+  .topbar {
+    top: max(calc(10px * var(--s)), env(safe-area-inset-top));
+    padding: calc(4px * var(--s)) calc(10px * var(--s)) calc(4px * var(--s)) calc(6px * var(--s));
+  }
+  .navdot {
+    min-width: calc(36px * var(--s));
+    min-height: calc(36px * var(--s));
+    padding: calc(4px * var(--s)) calc(6px * var(--s));
+    font-size: calc(11px * var(--s-label));
+  }
+  .progress { width: calc(64px * var(--s)); margin-left: calc(6px * var(--s)); }
+  .filters { top: calc(62px * var(--s)); }
+
+  /* Marquee and filter bar */
+  .marquee-track {
+    padding: calc(9px * var(--s)) 0;
+    gap: calc(22px * var(--s));
+    font-size: calc(11px * var(--s-label));
+  }
+  .filters {
+    padding: calc(14px * var(--s)) 0 calc(18px * var(--s));
+    gap: calc(16px * var(--s)) calc(28px * var(--s));
+  }
+  .pill {
+    padding: calc(7px * var(--s)) calc(13px * var(--s));
+    min-height: calc(36px * var(--s));
+    font-size: calc(11px * var(--s-label));
+  }
+  .filter-label { font-size: calc(10px * var(--s-label)); }
+  .count { padding: calc(12px * var(--s)) 0 calc(4px * var(--s)); font-size: calc(10px * var(--s-label)); }
+
+  /* Cards */
+  .list { gap: calc(22px * var(--s)); margin-top: calc(12px * var(--s)); }
+  .card { padding: calc(34px * var(--s)); }
+  .card h2 { font-size: calc(44px * var(--s)); }
+  .pitch { font-size: calc(18px * var(--s)); }
 }
