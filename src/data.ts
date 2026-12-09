@@ -49,6 +49,8 @@ const FACULTY_CHAT =
   "https://script.google.com/macros/s/AKfycbysyrHZJsZznC4FegW2c5N-353MW1q0KnQA3-ir4A7vPvDtVchcqOueqeLEXlEMaeJi/exec";
 const KNOWLEDGE_MAP =
   "https://script.google.com/macros/s/AKfycbwBFzBOey438yJuOFKzIjIfD-BLWOp3U03HzJ11usAu7sOymPbmbltKbiUzfkRDTy7s/exec";
+const ROSTER_APP =
+  "https://script.google.com/macros/s/AKfycbwLA079Imp-k2ihy2pcsQ79azC7aK_e9SlwNbBlPDf6zc5A8VheEvXoL49baMkIOxla/exec";
 
 export const PROJECTS: Project[] = [
   {
@@ -57,8 +59,8 @@ export const PROJECTS: Project[] = [
     name: "Team Roster Manager",
     version: "Version 72",
     chips: ["Google Sheets", "Google Calendar", "Gmail", "Apps Script web app", "Telegram"],
-    links: [],
-    internal: true,
+    links: [{ label: "Open", href: ROSTER_APP }],
+    internal: false,
     pitch: "The 2027 counter roster, kept up to date without manual edits.",
     write: "Staff send leave, MC, swap, WFH, and cover requests through the roster web app or by email. The bot keeps everyone's shift totals fair.",
     ai: "Reads each incoming request and approval reply, and decides what it needs.",
@@ -80,8 +82,9 @@ export const PROJECTS: Project[] = [
     n: "02",
     name: "Your Say on Our Databases",
     version: "Version 17",
+    badge: "IN DEVELOPMENT",
     chips: ["Apps Script web app", "Google Sheets"],
-    links: [{ label: "Faculty chat", href: FACULTY_CHAT }],
+    links: [{ label: "Open", href: FACULTY_CHAT }],
     internal: false,
     pitch: "Database renewal feedback, gathered in a two-minute chat and analysed by AI.",
     write: "Replaces the long MS Form used for database renewal feedback. Faculty pick only the databases they use, then rate how valuable each is, how often they use it, and what they would lose if it went.",
@@ -106,8 +109,9 @@ export const PROJECTS: Project[] = [
     n: "03",
     name: "SUTD Human Library",
     version: "Version 10",
+    badge: "IN DEVELOPMENT",
     chips: ["Apps Script web app", "Google Sheets"],
-    links: [{ label: "Live web app", href: KNOWLEDGE_MAP }],
+    links: [{ label: "Open", href: KNOWLEDGE_MAP }],
     internal: false,
     pitch: "SUTD expertise, found in a few clicks.",
     write: "Search by theme, subject, researcher, pillar, or research centre. Every profile links to the person's Research Portal page.",

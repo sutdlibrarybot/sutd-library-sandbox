@@ -1,3 +1,4 @@
+import "./cta.css";
 import "./gallery.css";
 import { LENSES, PROJECTS, type Lens, type Project, type Shot, type Step } from "./data";
 import { STORIES } from "./stories";
@@ -376,26 +377,11 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
   );
   drawer.inert = true;
   const inner = h("div", { class: "drawer-inner" }, h("p", { class: "write" }, project.write));
-  if (project.links.length || project.internal || project.badge) {
+  if (project.internal || project.badge) {
     const row = h("div", { class: "links" });
-    for (const link of project.links) {
-      row.append(
-        h(
-          "a",
-          {
-            class: "lnk",
-            href: link.href,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            "aria-label": `${link.label}, opens in a new tab`,
-          },
-          `${link.label} ↗`,
-        ),
-      );
-    }
     if (project.internal) row.append(h("p", { class: "internal" }, "Internal tool"));
     else if (!project.links.length && project.badge) row.append(h("p", { class: "internal" }, "Proposal"));
-    inner.append(row);
+    if (row.childElementCount) inner.append(row);
   }
   drawer.append(inner);
   toggle.addEventListener("click", () => setDrawer(drawer, toggle, !drawer.classList.contains("open")));
@@ -412,6 +398,24 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
     h("h2", { id: `name-${project.id}` }, project.name),
     h("p", { class: "pitch" }, project.pitch),
     chips,
+    project.links.length
+      ? h(
+          "div",
+          { class: "cta-row" },
+          h(
+            "a",
+            {
+              class: "cta",
+              href: project.links[0].href,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              "aria-label": "Open " + project.name + ", opens in a new tab",
+            },
+            "Open",
+            h("span", { class: "cta-arrow", "aria-hidden": "true" }, "\u2197"),
+          ),
+        )
+      : null,
     h("div", { class: "split" }, figure, tiles),
     project.shots.length ? createGallery(project) : null,
     flow,
