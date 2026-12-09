@@ -1,3 +1,4 @@
+import "./laptop.css";
 import "./cta.css";
 import "./gallery.css";
 import { LENSES, PROJECTS, type Lens, type Project, type Shot, type Step } from "./data";
@@ -42,7 +43,7 @@ function setupField(canvas: HTMLCanvasElement, motion: MediaQueryList, pointer: 
   let width = 0;
   let height = 0;
   let visible = true;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const stars = Array.from({ length: 96 }, () => {
     const x = Math.random();
     const y = Math.random();
@@ -386,6 +387,21 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
   drawer.append(inner);
   toggle.addEventListener("click", () => setDrawer(drawer, toggle, !drawer.classList.contains("open")));
 
+  const makeCta = () =>
+    h(
+      "a",
+      {
+        class: "cta",
+        href: project.links[0]?.href ?? "#",
+        target: "_blank",
+        rel: "noopener noreferrer",
+        "aria-label": "Open " + project.name + ", opens in a new tab",
+      },
+      "Open",
+      h("span", { class: "cta-arrow", "aria-hidden": "true" }, "\u2197"),
+    );
+  const hasLink = project.links.length > 0;
+
   const card = h(
     "article",
     {
@@ -394,28 +410,11 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
       "data-id": project.id,
       "aria-labelledby": `name-${project.id}`,
     },
-    meta,
+    h("div", { class: "card-head" }, meta, hasLink ? h("div", { class: "cta-top" }, makeCta()) : null),
     h("h2", { id: `name-${project.id}` }, project.name),
     h("p", { class: "pitch" }, project.pitch),
     chips,
-    project.links.length
-      ? h(
-          "div",
-          { class: "cta-row" },
-          h(
-            "a",
-            {
-              class: "cta",
-              href: project.links[0].href,
-              target: "_blank",
-              rel: "noopener noreferrer",
-              "aria-label": "Open " + project.name + ", opens in a new tab",
-            },
-            "Open",
-            h("span", { class: "cta-arrow", "aria-hidden": "true" }, "\u2197"),
-          ),
-        )
-      : null,
+    hasLink ? h("div", { class: "cta-row" }, makeCta()) : null,
     h("div", { class: "split" }, figure, tiles),
     project.shots.length ? createGallery(project) : null,
     flow,

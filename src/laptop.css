@@ -1,0 +1,36 @@
+
+/* Laptop and short-screen tuning. Desktop (1920 wide, taller than 900px) is untouched. */
+
+/* Headline: also scale with viewport height, keeping side breathing room. */
+.hero h1.reveal-title {
+  font-size: min(72px, calc((100vw - 140px) / 12.3), max(44px, 8.6vh));
+}
+
+/* Short laptop screens: compact hero, tighter bars, card 01 above the fold. */
+@media (max-height: 900px) and (min-width: 761px) {
+  .hero {
+    min-height: 0;
+    padding-top: clamp(58px, 9.5vh, 72px);
+    padding-bottom: clamp(14px, 2.6vh, 26px);
+  }
+  .hero h1.reveal-title { margin: clamp(8px, 1.4vh, 14px) 0 clamp(6px, 1vh, 10px); }
+  .lede { font-size: clamp(16px, 2.3vh, 21px); }
+  .hero-meta { margin-top: clamp(10px, 1.8vh, 18px); }
+  .marquee-track { padding: clamp(6px, 1vh, 9px) 0; }
+  .wrap { padding-top: clamp(12px, 2vh, 22px); }
+  .filters { padding: clamp(8px, 1.3vh, 14px) 0 clamp(10px, 1.6vh, 18px); }
+  .count { padding-top: clamp(6px, 1vh, 12px); }
+}
+
+/* Narrow laptop widths (e.g. 150% Windows scaling): keep side margins airy,
+   scale card type and padding gently rather than shrinking uniformly. */
+@media (max-width: 1366px) and (min-width: 761px) {
+  .wrap,
+  .foot {
+    padding-left: max(clamp(32px, 4vw, 48px), env(safe-area-inset-left));
+    padding-right: max(clamp(32px, 4vw, 48px), env(safe-area-inset-right));
+  }
+  .card { padding: clamp(22px, 2.6vw, 30px); }
+  .card h2 { font-size: clamp(30px, 3.2vw, 40px); }
+  .pitch { font-size: clamp(16px, 1.45vw, 18px); }
+}
