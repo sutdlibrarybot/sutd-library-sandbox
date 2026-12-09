@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 
-// Project-site path for https://sutdlibrarybot.github.io/sutd-library-ai-showcase/
+// Project-site path for https://sutdlibrarybot.github.io/sutd-library-sandbox/
 export default defineConfig({
-  base: "/sutd-library-ai-showcase/",
+  base: "/sutd-library-sandbox/",
   server: { host: "127.0.0.1", port: 5173 },
   preview: { host: "127.0.0.1", port: 4173 },
 });

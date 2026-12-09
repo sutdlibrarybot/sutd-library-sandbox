@@ -87,7 +87,7 @@ if (uniqueLinks.length !== 2) {
   failed = true;
 }
 
-const pagesBase = "/sutd-library-ai-showcase/";
+const pagesBase = "/sutd-library-sandbox/";
 
 if (root === ".") {
   const viteConfig = readFileSync("vite.config.ts", "utf8");

@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173/sutd-library-ai-showcase/
+Open http://127.0.0.1:5173/sutd-library-sandbox/
 
 ## Production build
 
@@ -20,17 +20,17 @@ npm run build
 npm run preview
 ```
 
-The build checks that private links and tracking snippets are absent, typechecks, then writes `dist/`. `npm run dev` opens the app at http://127.0.0.1:5173/sutd-library-ai-showcase/
+The build checks that private links and tracking snippets are absent, typechecks, then writes `dist/`. `npm run dev` opens the app at http://127.0.0.1:5173/sutd-library-sandbox/
 
-To preview the production files the way GitHub Pages will, serve `dist/` at that same prefix (a plain static server with `dist` mounted at `/sutd-library-ai-showcase/`). `vite preview` returns the HTML at that path, but it does not serve the video and poster files from `public/` there.
+To preview the production files the way GitHub Pages will, serve `dist/` at that same prefix (a plain static server with `dist` mounted at `/sutd-library-sandbox/`). `vite preview` returns the HTML at that path, but it does not serve the video and poster files from `public/` there.
 
 ## Deploy on GitHub Pages
 
-The public site is https://sutdlibrarybot.github.io/sutd-library-ai-showcase/
+The public site is https://sutdlibrarybot.github.io/sutd-library-sandbox/
 
-`vite.config.ts` sets `base` to `/sutd-library-ai-showcase/`, so scripts, fonts, posters, and videos resolve on that project site. The workflow in `.github/workflows/pages.yml` builds `dist/` and deploys it with GitHub Actions on every push to `main`.
+`vite.config.ts` sets `base` to `/sutd-library-sandbox/`, so scripts, fonts, posters, and videos resolve on that project site. The workflow in `.github/workflows/pages.yml` builds `dist/` and deploys it with GitHub Actions on every push to `main`.
 
-1. The repository must be public and named `sutd-library-ai-showcase` under @sutdlibrarybot.
+1. The repository must be public and named `sutd-library-sandbox` under @sutdlibrarybot.
 2. In Settings → Pages, set **Build and deployment** source to **GitHub Actions**.
 3. Push to `main`, or run the "Deploy to GitHub Pages" workflow by hand.
 
