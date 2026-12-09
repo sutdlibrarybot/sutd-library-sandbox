@@ -42,14 +42,14 @@ This build's asset prefix is the GitHub Pages project path. A Vercel deploy at t
 
 1. Team Roster Manager (internal tool)
 2. Your Say on Our Databases (public Apps Script web app)
-3. SUTD Research Knowledge Map (public Apps Script web app)
+3. SUTD Human Library (public Apps Script web app)
 4. Scopus Profile Builder (internal tool)
-5. Library Room Booking, marked PROPOSAL (no public link)
-6. E-resources Round-up (internal tool)
+5. E-resources Radar, marked IN TESTING (internal tool)
+6. Library Room Booking, marked PROPOSAL (no public link)
 
 ## What was left out on purpose
 
-In-app bot links, internal Google Sheets, and the private room-booking proposal link are not in this site. Team Roster Manager, Scopus Profile Builder, and E-resources Round-up show a muted "Internal tool" label instead of a button. Your Say and the Knowledge Map keep their public Apps Script links.
+In-app bot links, internal Google Sheets, and the private room-booking proposal link are not in this site. Team Roster Manager, Scopus Profile Builder, and E-resources Radar show a muted "Internal tool" label instead of a button. Your Say and the SUTD Human Library keep their public Apps Script links.
 
 Each project plays a short looping motion story: the problem, the project, how it works, and what changes. Labels are generic. Scopus and E-resources are marked as having no real records. Room booking is a proposal, not a live system. The roster story copy lives in `src/stories.ts` as `ROSTER_STORY`.
 

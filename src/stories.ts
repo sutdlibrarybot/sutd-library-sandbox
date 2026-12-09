@@ -224,8 +224,8 @@ export const STORIES: Record<string, Story> = {
       {
         kind: "intro",
         label: "Introducing",
-        title: "SUTD Research",
-        accent: "Knowledge Map.",
+        title: "SUTD Human",
+        accent: "Library.",
         caption: "Expertise across themes, subjects, and people.",
         device: "browser",
         screen: ["Theme", "Subject", "Researcher", "Research Portal"],
@@ -436,7 +436,7 @@ export const STORIES: Record<string, Story> = {
         kind: "intro",
         label: "Introducing",
         title: "E-resources",
-        accent: "Round-up.",
+        accent: "Radar.",
         caption: "Every vendor update, in one short read.",
         device: "browser",
         screen: ["A–Z databases", "Outage", "Maintenance", "Content change"],
@@ -466,7 +466,7 @@ export const STORIES: Record<string, Story> = {
         label: "Automation",
         title: "1st",
         accent: "and 15th.",
-        caption: "Weekend round-ups wait until Monday. A short note when nothing changed.",
+        caption: "Weekend round-ups will wait until Monday. A short note when nothing changed.",
         mode: "digest",
       },
       {

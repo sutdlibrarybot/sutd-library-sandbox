@@ -413,7 +413,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
     h("p", { class: "pitch" }, project.pitch),
     chips,
     h("div", { class: "split" }, figure, tiles),
-    createGallery(project),
+    project.shots.length ? createGallery(project) : null,
     flow,
     h("div", { class: "details" }, toggle, drawer),
   );
@@ -565,7 +565,7 @@ function mount(root: HTMLElement): void {
       h(
         "div",
         { class: "filters" },
-        h("div", { class: "filter-group", role: "group", "aria-labelledby": "lens-label" }, h("span", { id: "lens-label", class: "filter-label" }, "Lens"), ...lensButtons),
+        h("div", { class: "filter-group", role: "group", "aria-labelledby": "lens-label" }, h("span", { id: "lens-label", class: "filter-label" }, "Explore by"), ...lensButtons),
       ),
       count,
       list,
