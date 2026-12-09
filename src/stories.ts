@@ -290,9 +290,9 @@ export const STORIES: Record<string, Story> = {
         label: "Introducing",
         title: "Scopus",
         accent: "Profile Builder.",
-        caption: "Cleaner profiles for SUTD researchers, starting with the leadership page.",
+        caption: "Cleaner Scopus profiles for every SUTD researcher.",
         device: "browser",
-        screen: ["Leadership page", "Public ORCID", "Author ID", "Correction"],
+        screen: ["SUTD researchers", "Public ORCID", "Author ID", "Correction"],
       },
       {
         kind: "build",
