@@ -516,20 +516,44 @@ function mount(root: HTMLElement): void {
   const summaryList = h("ol", { class: "summary-grid" });
   for (const project of PROJECTS) {
     const target = "#p-" + project.id;
+    const stretch = h("a", {
+      class: "summary-stretch",
+      href: target,
+      "aria-label": "Go to " + project.name + " details",
+    });
     const box = h(
-      "a",
-      { class: "summary-box", href: target },
+      "div",
+      { class: "summary-box" },
+      stretch,
       h(
         "span",
-        { class: "meta summary-meta" },
+        { class: "summary-top" },
+        h(
+          "span",
+          { class: "meta summary-meta" },
         h("span", { class: "num" }, project.badge ? `${project.n} ·` : project.n),
-        project.badge ? h("span", { class: "chip badge" }, project.badge) : null,
+          project.badge ? h("span", { class: "chip badge" }, project.badge) : null,
+        ),
+        project.links.length > 0
+          ? h(
+              "a",
+              {
+                class: "cta summary-cta",
+                href: project.links[0]?.href ?? "#",
+                target: "_blank",
+                rel: "noopener noreferrer",
+                "aria-label": "Open " + project.name + ", opens in a new tab",
+              },
+              "Open",
+              h("span", { class: "cta-arrow", "aria-hidden": "true" }, "\u2197"),
+            )
+          : null,
       ),
       h("span", { class: "summary-name" }, project.name),
       h("span", { class: "summary-text" }, project.summary),
       h("span", { class: "summary-benefit" }, project.benefit),
     );
-    box.addEventListener("click", (event) => {
+    stretch.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       const card = document.getElementById("p-" + project.id);
       if (!card) return;

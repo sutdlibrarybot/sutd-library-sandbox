@@ -113,3 +113,33 @@
     box-shadow: 0 0 0 2px rgba(122, 162, 255, 0.7);
   }
 }
+
+/* Stretched link: the whole box scrolls to its card; the Open button sits above it. */
+.summary-stretch {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.summary-stretch:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 3px;
+}
+
+.summary-box > :not(.summary-stretch) { pointer-events: none; }
+
+.summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.summary-cta {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin-left: auto;
+  pointer-events: auto;
+}
