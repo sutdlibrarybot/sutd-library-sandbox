@@ -17,7 +17,6 @@ export interface Project {
   badge?: string;
   version?: string;
   chips: string[];
-  groups: string[];
   /** Public URLs only. In-app bot links, internal sheets, and private canvas URLs are omitted. */
   links: PublicLink[];
   /** When true, the details panel shows a muted "Internal tool" label instead of a link. */
@@ -28,19 +27,16 @@ export interface Project {
   auto: string;
   flow: string;
   steps: Step[];
-  alt: string;
-  media: string;
+  /** Real platform screenshots in public/screenshots. Empty when none is safe to show. */
+  shots: Shot[];
 }
 
-export const GROUPS = [
-  "All",
-  "Google Workspace",
-  "Apps Script",
-  "Telegram",
-  "Research profiles",
-  "Digest",
-  "Proposal",
-] as const;
+export interface Shot {
+  src: string;
+  alt: string;
+  caption: string;
+  device: "desktop" | "mobile";
+}
 
 export const LENSES: { v: Lens; l: string }[] = [
   { v: "all", l: "Everything" },
@@ -59,47 +55,51 @@ export const PROJECTS: Project[] = [
     id: "roster",
     n: "01",
     name: "Team Roster Manager",
-    version: "v72",
+    version: "Version 72",
     chips: ["Google Sheets", "Google Calendar", "Gmail", "Apps Script web app", "Telegram"],
-    groups: ["Google Workspace", "Apps Script", "Telegram"],
     links: [],
     internal: true,
-    pitch: "The 2027 counter roster, running itself.",
-    write: "Staff send leave, MC, swap, WFH and cover requests through the roster web app or by email. The bot applies them to the shared calendar and sheet, collects approvals, and keeps everyone's shift totals fair.",
-    ai: "Reads incoming requests and approval replies, and decides what each one needs.",
-    auto: "Checks for requests every hour on weekdays and sends an end-of-day summary. Approvals go out by email and as Telegram Approve/Decline buttons; the first decision wins.",
-    flow: "No one edits the roster by hand. Duplicates are caught, urgent leave triggers emergency cover, and shifts are rebalanced after each change.",
+    pitch: "The 2027 counter roster, kept up to date without manual edits.",
+    write: "Staff send leave, MC, swap, WFH, and cover requests through the roster web app or by email. The bot keeps everyone's shift totals fair.",
+    ai: "Reads each incoming request and approval reply, and decides what it needs.",
+    auto: "Checks for requests every hour on weekdays and sends an end-of-day summary. Approvals go out by email and as Telegram Approve / Decline buttons; the first decision wins.",
+    flow: "Applies each change to the shared calendar and Google Sheets. Duplicates are caught, urgent leave triggers emergency cover, and shifts are rebalanced.",
     steps: [
       { k: "INPUT", t: "Request from the web app or email" },
       { k: "AI", t: "Reads it and works out what it needs" },
-      { k: "APPROVAL", t: "Email + Telegram Approve / Decline" },
-      { k: "OUTPUT", t: "Calendar and sheet updated, shifts balanced" },
+      { k: "APPROVAL", t: "Email and Telegram Approve / Decline" },
+      { k: "OUTPUT", t: "Calendar and Google Sheets updated, shifts balanced" },
     ],
-    alt: "Motion story: roster changes by hand, then a request read by AI, approved, and balanced",
-    media: "Motion story · sample labels",
+    shots: [
+      { src: "screenshots/roster-submit-request.webp", alt: "Team Roster Manager Submit Request tab with the New Request form and My Requests list, using sample staff labels", caption: "Submit Request · desktop", device: "desktop" },
+      { src: "screenshots/roster-urgent-cover.webp", alt: "Team Roster Manager urgent leave form beside the emergency counter cover message sent to the cover person, using sample staff labels", caption: "Urgent leave and emergency cover · desktop", device: "desktop" },
+    ],
   },
   {
     id: "yoursay",
     n: "02",
     name: "Your Say on Our Databases",
-    version: "Version 17 · build v16.1",
+    version: "Version 17",
     chips: ["Apps Script web app", "Google Sheets"],
-    groups: ["Google Workspace", "Apps Script"],
     links: [{ label: "Faculty chat", href: FACULTY_CHAT }],
     internal: false,
-    pitch: "Renewal feedback in a two-minute chat.",
-    write: "A two-minute chat replaces the long MS Form used for database renewal feedback. Faculty pick only the databases they use and say how valuable each is, how often they use it, and what they would lose if it went.",
+    pitch: "Database renewal feedback, gathered in a two-minute chat.",
+    write: "Replaces the long MS Form used for database renewal feedback. Faculty pick only the databases they use, then rate how valuable each is, how often they use it, and what they would lose if it went.",
     ai: "A conversational check-in. With approval, it can also sum up comments into themes per database, with names and emails removed.",
-    auto: "Every answer lands in a Google Sheet as one row per database per person, and a summary tab adds up ratings, usage and pillar on its own.",
+    auto: "Every answer lands in Google Sheets, one row per database per person. A summary tab adds up ratings, usage, and pillar on its own.",
     flow: "No manual collating, and the written reasons stay next to the ratings for renewal decisions.",
     steps: [
       { k: "INPUT", t: "Faculty open one link" },
       { k: "AI", t: "Conversational check-in per database" },
-      { k: "OUTPUT", t: "One row per database per person" },
+      { k: "OUTPUT", t: "Answers recorded in Google Sheets" },
       { k: "SUMMARY", t: "Ratings and usage tallied automatically" },
     ],
-    alt: "Motion story: a long feedback form, then a short chat that tallies itself",
-    media: "Motion story · sample labels",
+    shots: [
+      { src: "screenshots/yoursay-welcome-desktop.webp", alt: "Your Say on Our Databases welcome screen with the Begin button", caption: "Welcome screen · desktop", device: "desktop" },
+      { src: "screenshots/yoursay-chat.webp", alt: "Your Say on Our Databases chat asking faculty how they use each selected database, with the Selected Databases panel", caption: "Chat and Selected Databases · desktop", device: "desktop" },
+      { src: "screenshots/yoursay-choose-databases.webp", alt: "Your Say on Our Databases Choose Databases picker, grouped by core, also relevant, and useful for everyone", caption: "Choose Databases · desktop", device: "desktop" },
+      { src: "screenshots/yoursay-welcome-mobile.webp", alt: "Your Say on Our Databases welcome screen on a phone", caption: "Welcome screen · mobile", device: "mobile" },
+    ],
   },
   {
     id: "kmap",
@@ -107,11 +107,10 @@ export const PROJECTS: Project[] = [
     name: "SUTD Research Knowledge Map",
     version: "Version 10",
     chips: ["Apps Script web app", "Google Sheets"],
-    groups: ["Google Workspace", "Apps Script", "Research profiles"],
     links: [{ label: "Live web app", href: KNOWLEDGE_MAP }],
     internal: false,
-    pitch: "Find SUTD expertise in a few clicks.",
-    write: "An interactive map for finding SUTD expertise by theme, subject, researcher, pillar or research centre. Every profile links to the person's Research Portal page.",
+    pitch: "SUTD expertise, found in a few clicks.",
+    write: "Search by theme, subject, researcher, pillar, or research centre. Every profile links to the person's Research Portal page.",
     ai: "Tags researchers to subjects from their profiles and papers, and compares the sutd.edu.sg faculty directory with the Research Portal to spot gaps and title mismatches.",
     auto: "Checks the directory every Monday at about 9 AM SGT and only speaks up when something has changed.",
     flow: "Replaces comparing staff lists by hand.",
@@ -121,30 +120,30 @@ export const PROJECTS: Project[] = [
       { k: "OUTPUT", t: "Interactive map of themes and people" },
       { k: "WEEKLY", t: "Monday check flags what changed" },
     ],
-    alt: "Motion story: staff lists compared by hand, then a map of expertise",
-    media: "Motion story · generic labels",
+    shots: [
+      { src: "screenshots/kmap-home-desktop.webp", alt: "SUTD Research Knowledge Map home page with search and subject list", caption: "Home page · desktop", device: "desktop" },
+      { src: "screenshots/kmap-home-mobile.webp", alt: "SUTD Research Knowledge Map home page on a phone", caption: "Home page · mobile", device: "mobile" },
+    ],
   },
   {
     id: "scopus",
     n: "04",
     name: "Scopus Profile Builder",
     chips: ["Scopus", "ORCID", "Spreadsheet"],
-    groups: ["Research profiles"],
     links: [],
     internal: true,
     pitch: "Cleaner Scopus profiles for SUTD researchers.",
     write: "Checks SUTD researchers' Scopus author profiles, starting with the leadership page. It finds Author IDs through public ORCID records and prepares correction requests.",
     ai: "Matches people to the right profiles and spots split or wrong profiles.",
-    auto: "Prepares Author Feedback Wizard requests and records request IDs and outcomes in a sheet.",
+    auto: "Prepares Author Feedback Wizard requests and records request IDs and outcomes in a spreadsheet.",
     flow: "Profiles get corrected with as little effort from authors as possible.",
     steps: [
-      { k: "SOURCES", t: "SUTD leadership page + public ORCID records" },
-      { k: "AI", t: "Finds each Scopus Author ID" },
-      { k: "AI", t: "Spots split or wrong profiles" },
-      { k: "OUTPUT", t: "Correction requests, IDs logged in a sheet" },
+      { k: "SOURCES", t: "SUTD leadership page and public ORCID records" },
+      { k: "MATCH", t: "Finds each Scopus Author ID" },
+      { k: "CHECK", t: "Spots split or wrong profiles" },
+      { k: "OUTPUT", t: "Correction requests, IDs logged in a spreadsheet" },
     ],
-    alt: "Motion story: split profiles found from public sources, then a correction queued",
-    media: "Motion story · no real records",
+    shots: [],
   },
   {
     id: "room",
@@ -152,43 +151,39 @@ export const PROJECTS: Project[] = [
     name: "Library Room Booking",
     badge: "PROPOSAL",
     chips: ["Proposal", "Telegram bot (proposed)", "QR check-in (proposed)"],
-    groups: ["Telegram", "Proposal"],
     links: [],
     internal: false,
-    pitch: "A proposed new way to book library rooms.",
-    write: "A proposed new room booking system. Students book through a Telegram bot, verify once with their SUTD email, and check in with a QR code at the room.",
+    pitch: "A proposal for students to book and check in to library rooms themselves.",
+    write: "Students would book through a Telegram bot, verify once with their SUTD email, and check in with a QR code at the room.",
     ai: "A booking assistant students chat with in Telegram.",
-    auto: "One-time email codes, reminders, check-in and no-show tracking, with booking data deleted automatically.",
+    auto: "One-time email codes, reminders, check-in, and no-show tracking, with booking data deleted automatically.",
     flow: "Less staff intervention and fewer spot checks, with privacy safeguards built in.",
     steps: [
       { k: "BOOK", t: "Student books in Telegram" },
       { k: "VERIFY", t: "One-time code to their SUTD email" },
-      { k: "CHECK IN", t: "QR code at the room" },
-      { k: "TRACK", t: "No-shows tracked, data auto-deleted" },
+      { k: "CHECK-IN", t: "QR code at the room" },
+      { k: "TRACK", t: "No-shows tracked, data deleted automatically" },
     ],
-    alt: "Motion story: a proposed booking flow with email verify and QR check-in",
-    media: "Motion story · not a live system",
+    shots: [],
   },
   {
     id: "eres",
     n: "06",
     name: "E-resources Round-up",
     chips: ["Vendor status pages", "Release notes", "In-chat digest"],
-    groups: ["Digest"],
     links: [],
     internal: true,
     pitch: "Every vendor update, in one short read.",
-    write: "Twice a month, on the 1st and 15th, it gathers outages, maintenance and content changes from the vendors behind the A–Z databases into one short round-up.",
+    write: "Twice a month, on the 1st and 15th, it gathers outages, maintenance, and content changes from the vendors behind the A–Z databases.",
     ai: "Reads vendor news and status pages and picks out what needs attention.",
-    auto: "Scheduled digests. Weekend round-ups wait until Monday, and a short 'no updates' note goes out when nothing changed.",
+    auto: "Weekend round-ups wait until Monday. When nothing changed, a short “No updates” note goes out.",
     flow: "No more checking each vendor's site one by one.",
     steps: [
       { k: "SOURCES", t: "Vendor status pages and news" },
       { k: "AI", t: "Picks out what needs attention" },
       { k: "OUTPUT", t: "Round-up on the 1st and 15th" },
-      { k: "QUIET", t: "Short 'no updates' note" },
+      { k: "QUIET", t: "Short “No updates” note" },
     ],
-    alt: "Motion story: vendor sites checked one by one, then one short round-up",
-    media: "Motion story · no real records",
+    shots: [],
   },
 ];

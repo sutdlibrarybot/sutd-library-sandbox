@@ -1,4 +1,5 @@
-import { GROUPS, LENSES, PROJECTS, type Lens, type Project, type Step } from "./data";
+import "./gallery.css";
+import { LENSES, PROJECTS, type Lens, type Project, type Shot, type Step } from "./data";
 import { STORIES } from "./stories";
 import { mountStory, type StoryController } from "./story";
 
@@ -27,7 +28,7 @@ function setDrawer(drawer: HTMLElement, button: HTMLButtonElement | null, open: 
   drawer.setAttribute("aria-hidden", open ? "false" : "true");
   if (!button) return;
   button.setAttribute("aria-expanded", open ? "true" : "false");
-  button.textContent = open ? "— HIDE DETAILS" : "+ DETAILS & LINKS";
+  button.textContent = open ? "− HIDE DETAILS" : "+ DETAILS";
   if (!open && document.activeElement instanceof Node && drawer.contains(document.activeElement)) {
     button.focus();
   }
@@ -146,7 +147,7 @@ function setupFlow(flow: HTMLElement, steps: Step[], motion: MediaQueryList): ()
       button.setAttribute("aria-pressed", on ? "true" : "false");
     });
     bar.style.width = `${((index + 1) / steps.length) * 100}%`;
-    next.textContent = `STEP ${index + 1}/${steps.length} ▸`;
+    next.textContent = `STEP ${String(index + 1).padStart(2, "0")} OF ${String(steps.length).padStart(2, "0")} ▸`;
     next.setAttribute("aria-label", `Next step. Currently step ${index + 1} of ${steps.length}`);
   };
 
@@ -220,8 +221,98 @@ function reveal(card: HTMLElement): void {
   window.setTimeout(() => card.classList.add("settled"), 900);
 }
 
+
+let lightbox: HTMLDialogElement | null = null;
+let lbList: Shot[] = [];
+let lbIndex = 0;
+let lbName = "";
+let lbPaint = () => undefined as void;
+
+function openLightbox(shots: Shot[], start: number, projectName: string): void {
+  if (!lightbox) {
+    const image = h("img", { class: "lb-image", alt: "" });
+    const caption = h("p", { class: "lb-caption" });
+    const count = h("span", { class: "lb-count" });
+    const prev = h("button", { type: "button", class: "ghost lb-prev", "aria-label": "Previous screenshot" }, "‹ Previous");
+    const next = h("button", { type: "button", class: "ghost lb-next", "aria-label": "Next screenshot" }, "Next ›");
+    const close = h("button", { type: "button", class: "ghost lb-close", "aria-label": "Close screenshot" }, "Close ✕");
+    lightbox = h(
+      "dialog",
+      { class: "lightbox", "aria-label": "Screenshot viewer" },
+      h("div", { class: "lb-bar" }, count, close),
+      h("div", { class: "lb-stage" }, prev, image, next),
+      caption,
+    ) as HTMLDialogElement;
+    document.body.append(lightbox);
+    lbPaint = () => {
+      const shot = lbList[lbIndex];
+      if (!shot) return;
+      image.src = import.meta.env.BASE_URL + shot.src;
+      image.alt = shot.alt;
+      caption.textContent = lbName + " · " + shot.caption;
+      count.textContent = String(lbIndex + 1).padStart(2, "0") + " OF " + String(lbList.length).padStart(2, "0");
+      prev.hidden = lbList.length < 2;
+      next.hidden = lbList.length < 2;
+    };
+    prev.addEventListener("click", () => {
+      lbIndex = (lbIndex - 1 + lbList.length) % lbList.length;
+      lbPaint();
+    });
+    next.addEventListener("click", () => {
+      lbIndex = (lbIndex + 1) % lbList.length;
+      lbPaint();
+    });
+    close.addEventListener("click", () => lightbox?.close());
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) lightbox?.close();
+    });
+    lightbox.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") next.click();
+      if (event.key === "ArrowLeft") prev.click();
+    });
+  }
+  lbList = shots;
+  lbIndex = start;
+  lbName = projectName;
+  lbPaint();
+  lightbox.showModal();
+}
+
+function createGallery(project: Project): HTMLElement {
+  const strip = h("div", { class: "gallery-strip" });
+  if (project.shots.length === 0) {
+    strip.append(h("p", { class: "gallery-empty" }, "No public screenshots yet."));
+  }
+  project.shots.forEach((shot, index) => {
+    const img = h("img", {
+      src: import.meta.env.BASE_URL + shot.src,
+      alt: shot.alt,
+      loading: "lazy",
+      decoding: "async",
+    });
+    const button = h(
+      "button",
+      {
+        type: "button",
+        class: "shot shot-" + shot.device,
+        "aria-label": "Open screenshot: " + shot.caption,
+      },
+      h("span", { class: "shot-frame" }, img),
+      h("span", { class: "shot-caption" }, shot.caption),
+    );
+    button.addEventListener("click", () => openLightbox(project.shots, index, project.name));
+    strip.append(button);
+  });
+  return h(
+    "section",
+    { class: "gallery", "aria-label": "Screenshots of " + project.name },
+    h("div", { class: "gallery-head" }, h("span", { class: "gallery-label" }, "PLATFORM SCREENSHOTS")),
+    strip,
+  );
+}
+
 function createCard(project: Project, motion: MediaQueryList): { card: HTMLElement; stopFlow: () => void; story: StoryController; storyHost: HTMLElement } {
-  const meta = h("div", { class: "meta" }, h("span", { class: "num" }, `${project.n} /`));
+  const meta = h("div", { class: "meta" }, h("span", { class: "num" }, project.badge || project.version ? `${project.n} ·` : project.n));
   if (project.badge) meta.append(h("span", { class: "chip badge" }, project.badge));
   if (project.version) meta.append(h("span", { class: "chip version" }, project.version));
 
@@ -230,12 +321,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
 
   const storyHost = h("div", { class: "story-host" });
   const story = mountStory(storyHost, STORIES[project.id] ?? STORIES.roster, motion);
-  const figure = h(
-    "figure",
-    { class: "media" },
-    storyHost,
-    h("figcaption", { class: "caption" }, project.media),
-  );
+  const figure = h("figure", { class: "media" }, storyHost);
 
   const tileDefs: { k: Lens; label: string; body: string }[] = [
     { k: "ai", label: "Applied AI", body: project.ai },
@@ -272,7 +358,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
       "div",
       { class: "flow-head" },
       h("span", { class: "flow-label" }, "HOW IT WORKS · HOVER OR TAP"),
-      h("button", { type: "button", class: "ghost step-next" }, "STEP 1/4 ▸"),
+      h("button", { type: "button", class: "ghost step-next" }, "STEP 01 OF 04 ▸"),
     ),
     steps,
     h("div", { class: "flow-bar", "aria-hidden": "true" }, h("span", null)),
@@ -282,7 +368,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
   const toggle = h(
     "button",
     { type: "button", class: "ghost", "aria-expanded": "false", "aria-controls": drawerId },
-    "+ DETAILS & LINKS",
+    "+ DETAILS",
   );
   const drawer = h(
     "div",
@@ -290,7 +376,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
   );
   drawer.inert = true;
   const inner = h("div", { class: "drawer-inner" }, h("p", { class: "write" }, project.write));
-  if (project.links.length || project.internal) {
+  if (project.links.length || project.internal || project.badge) {
     const row = h("div", { class: "links" });
     for (const link of project.links) {
       row.append(
@@ -308,6 +394,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
       );
     }
     if (project.internal) row.append(h("p", { class: "internal" }, "Internal tool"));
+    else if (!project.links.length && project.badge) row.append(h("p", { class: "internal" }, "Proposal"));
     inner.append(row);
   }
   drawer.append(inner);
@@ -319,7 +406,6 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
       class: "card",
       id: `p-${project.id}`,
       "data-id": project.id,
-      "data-groups": project.groups.join("|"),
       "aria-labelledby": `name-${project.id}`,
     },
     meta,
@@ -327,6 +413,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
     h("p", { class: "pitch" }, project.pitch),
     chips,
     h("div", { class: "split" }, figure, tiles),
+    createGallery(project),
     flow,
     h("div", { class: "details" }, toggle, drawer),
   );
@@ -354,24 +441,31 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
 
 function mount(root: HTMLElement): void {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const state: { lens: Lens; group: string; visible: Map<string, boolean> } = {
+  const state: { lens: Lens; visible: Map<string, boolean> } = {
     lens: "all",
-    group: "All",
     visible: new Map(),
   };
 
   const canvas = h("canvas", { class: "stars", "aria-hidden": "true" });
   const glow = h("div", { class: "glow", "aria-hidden": "true" });
   const title = h("h1", { class: "reveal-title" });
-  for (const [index, word] of ["Applied", "AI", "at", "SUTD", "Library."].entries()) {
-    const inner = h("span", { class: "word-in" }, word);
+  const lineA = h("span", { class: "headline-line" });
+  const lineB = h("span", { class: "headline-line" });
+  const addWord = (line: HTMLElement, word: string, index: number, accent = false) => {
+    const inner = h("span", { class: accent ? "word-in accent-text" : "word-in" }, word);
     inner.style.animationDelay = `${90 + index * 70}ms`;
-    title.append(h("span", { class: "word" }, inner));
-  }
+    line.append(h("span", { class: "word" }, inner));
+  };
+  ["Applied", "AI", "at"].forEach((word, index) => addWord(lineA, word, index));
+  addWord(lineB, "SUTD", 3, true);
+  const library = h("span", { class: "word-in" }, h("span", { class: "accent-text" }, "Library"), ".");
+  library.style.animationDelay = `${90 + 4 * 70}ms`;
+  lineB.append(h("span", { class: "word" }, library));
+  title.append(lineA, lineB);
   const heroCopy = h(
     "div",
     { class: "hero-copy" },
-    h("div", { class: "eyebrow rise" }, "SUTD LIBRARY // PROJECTS // 2026"),
+    h("div", { class: "eyebrow rise" }, "SUTD LIBRARY · PROJECTS · 2026"),
     title,
     h("p", { class: "lede rise d2" }, "The library's work, reimagined."),
     h("div", { class: "hero-meta rise d3" }, "6 PROJECTS · AI · AUTOMATION · WORKFLOW"),
@@ -456,21 +550,7 @@ function mount(root: HTMLElement): void {
     });
     return button;
   });
-  const groupButtons = GROUPS.map((group) => {
-    const button = h(
-      "button",
-      { type: "button", class: "pill", "data-group": group, "aria-pressed": group === "All" ? "true" : "false" },
-      group,
-    );
-    button.addEventListener("click", () => {
-      state.group = group;
-      applyGroup();
-    });
-    return button;
-  });
-
   const count = h("p", { class: "count", "aria-live": "polite" });
-  const empty = h("p", { class: "empty", hidden: "hidden" }, "No projects on this platform.");
   const built = PROJECTS.map((project) => createCard(project, motion));
   const list = h("div", { class: "list" }, ...built.map((entry) => entry.card));
 
@@ -486,10 +566,8 @@ function mount(root: HTMLElement): void {
         "div",
         { class: "filters" },
         h("div", { class: "filter-group", role: "group", "aria-labelledby": "lens-label" }, h("span", { id: "lens-label", class: "filter-label" }, "Lens"), ...lensButtons),
-        h("div", { class: "filter-group", role: "group", "aria-labelledby": "platform-label" }, h("span", { id: "platform-label", class: "filter-label" }, "Platform"), ...groupButtons),
       ),
       count,
-      empty,
       list,
     ),
     h(
@@ -500,20 +578,12 @@ function mount(root: HTMLElement): void {
         { class: "closing" },
         h("div", { class: "rule", "aria-hidden": "true" }),
         h("p", { class: "close" }, "Built for the work behind the library."),
-        h(
-          "p",
-          { class: "fine" },
-          "Stories use generic sample labels · animations are illustrative · room booking is a proposal",
-        ),
       ),
     ),
   );
 
-  const matches = (project: Project) => state.group === "All" || project.groups.includes(state.group);
-  const shown = () => PROJECTS.filter(matches);
-
   function updateCount(): void {
-    const total = shown().length;
+    const total = PROJECTS.length;
     let text = `Showing ${total} of ${PROJECTS.length}`;
     if (state.lens !== "all") {
       const label = LENSES.find((item) => item.v === state.lens)?.l ?? "";
@@ -523,24 +593,22 @@ function mount(root: HTMLElement): void {
   }
 
   function updateNav(): void {
-    const visibleProjects = shown();
-    const onScreen = visibleProjects.filter((project) => state.visible.get(project.id));
+    const onScreen = PROJECTS.filter((project) => state.visible.get(project.id));
     const first = onScreen[0];
     let activeId = "";
-    if (visibleProjects.length === 1 && first) activeId = first.id;
-    else if (onScreen.length > 0 && onScreen.length < visibleProjects.length && first) activeId = first.id;
-    const activeIndex = visibleProjects.findIndex((project) => project.id === activeId);
+    if (PROJECTS.length === 1 && first) activeId = first.id;
+    else if (onScreen.length > 0 && onScreen.length < PROJECTS.length && first) activeId = first.id;
+    const activeIndex = PROJECTS.findIndex((project) => project.id === activeId);
     for (const entry of navItems) {
       const on = entry.project.id === activeId;
-      entry.item.hidden = !matches(entry.project);
       if (on) entry.button.setAttribute("aria-current", "true");
       else entry.button.removeAttribute("aria-current");
     }
-    const pct = visibleProjects.length === 0 || activeIndex < 0 ? 0 : ((activeIndex + 1) / visibleProjects.length) * 100;
+    const pct = activeIndex < 0 ? 0 : ((activeIndex + 1) / PROJECTS.length) * 100;
     if (progressFill) progressFill.style.width = `${pct}%`;
-    progress.setAttribute("aria-valuemax", String(visibleProjects.length));
+    progress.setAttribute("aria-valuemax", String(PROJECTS.length));
     progress.setAttribute("aria-valuenow", String(activeIndex < 0 ? 0 : activeIndex + 1));
-    const active = visibleProjects[activeIndex];
+    const active = PROJECTS[activeIndex];
     progress.setAttribute("aria-valuetext", active ? active.name : "Top of the page");
   }
 
@@ -557,49 +625,7 @@ function mount(root: HTMLElement): void {
     updateCount();
   }
 
-  function applyGroup(): void {
-    const before = new Map<HTMLElement, DOMRect>();
-    if (!motion.matches) {
-      for (const entry of built) {
-        if (!entry.card.hidden) before.set(entry.card, entry.card.getBoundingClientRect());
-      }
-    }
-    for (const project of PROJECTS) {
-      const card = document.getElementById(`p-${project.id}`);
-      const show = matches(project);
-      if (card) card.hidden = !show;
-      if (!show) state.visible.set(project.id, false);
-    }
-    if (!motion.matches) {
-      for (const entry of built) {
-        if (entry.card.hidden) continue;
-        const prev = before.get(entry.card);
-        const next = entry.card.getBoundingClientRect();
-        if (!prev) {
-          entry.card.animate(
-            [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
-            { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" },
-          );
-          continue;
-        }
-        const dx = prev.left - next.left;
-        const dy = prev.top - next.top;
-        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
-        entry.card.animate(
-          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
-          { duration: 480, easing: "cubic-bezier(.2,.7,.2,1)" },
-        );
-      }
-    }
-    for (const button of groupButtons) {
-      button.setAttribute("aria-pressed", button.dataset.group === state.group ? "true" : "false");
-    }
-    empty.hidden = shown().length !== 0;
-    updateCount();
-    updateNav();
-  }
-
-  const names = ["Google Sheets", "Google Calendar", "Gmail", "Apps Script", "Telegram", "Scopus", "ORCID", "Research profiles", "Vendor status", "QR check-in"];
+  const names = ["Google Sheets", "Google Calendar", "Gmail", "Apps Script web app", "Telegram", "Scopus", "ORCID", "Spreadsheet", "Vendor status pages", "Release notes", "In-chat digest", "QR check-in"];
   const track = h("div", { class: "marquee-track" });
   for (let copy = 0; copy < 2; copy += 1) {
     for (const name of names) track.append(h("span", null, name), h("span", { class: "marquee-dot", "aria-hidden": "true" }, "·"));
@@ -610,7 +636,7 @@ function mount(root: HTMLElement): void {
   root.append(page);
   setupField(canvas, motion, pointer, () => scrollP);
   applyLens();
-  applyGroup();
+  updateNav();
 
   const onScroll = () => {
     const heroHeight = hero.getBoundingClientRect().height || 1;

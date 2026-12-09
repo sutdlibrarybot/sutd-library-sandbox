@@ -171,7 +171,10 @@ function render(chapter: Chapter): HTMLElement {
         el("div", { class: "sheetlet" }, el("span", null, "Database X"), el("span", null, "Database Y"), el("span", null, "Database Z")),
       );
     } else if (chapter.mode === "digest") {
-      body.append(el("div", { class: "digest" }, el("span", null, "1st"), el("span", null, "15th"), el("em", null, "No updates")));
+      const digest = el("div", { class: chapter.items ? "digest labels" : "digest" });
+      if (chapter.items) for (const item of chapter.items) digest.append(el("span", null, item));
+      else digest.append(el("span", null, "1st"), el("span", null, "15th"), el("em", null, "No updates"));
+      body.append(digest);
     } else {
       body.append(el("div", { class: "sync" }, el("span", null, "Record A"), el("span", { class: "arrow" }, "→"), el("span", null, "Record B")));
     }

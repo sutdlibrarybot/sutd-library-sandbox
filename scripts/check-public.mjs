@@ -31,8 +31,6 @@ const required = [
   "Internal tool",
   "Faculty chat",
   "Live web app",
-  "Motion story",
-  "no real records",
   "Designed with AI.",
 ];
 

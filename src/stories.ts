@@ -24,7 +24,7 @@ export type Chapter =
   | { kind: "intro"; label: string; title: string; accent: string; caption: string; device: "phone" | "browser"; screen: string[] }
   | { kind: "build"; label: string; title: string; accent: string; caption: string; line: string }
   | { kind: "designed"; label: string; title: string; accent: string; caption: string; tools: ToolTile[]; claims?: string[] }
-  | { kind: "auto"; label: string; title: string; accent: string; caption: string; mode: "approve" | "schedule" | "rows" | "digest" | "sync" }
+  | { kind: "auto"; label: string; title: string; accent: string; caption: string; mode: "approve" | "schedule" | "rows" | "digest" | "sync"; items?: string[] }
   | { kind: "safe"; label: string; caption: string; leftTitle: string; left: string[]; rightTitle: string; right: string }
   | { kind: "outro"; label: string; line: string; accent: string; note: string; caption: string };
 
@@ -34,8 +34,8 @@ export interface Story {
 }
 
 const script = (label: string, color = "#7aa2ff"): ToolTile => ({ icon: "spark", label, color });
-const sheets = (label = "Sheets"): ToolTile => ({ icon: "sheet", label, color: "#3dd68c" });
-const calendar = (label = "Calendar"): ToolTile => ({ icon: "cal", label, color: "#c084fc" });
+const sheets = (label = "Google Sheets"): ToolTile => ({ icon: "sheet", label, color: "#3dd68c" });
+const calendar = (label = "Google Calendar"): ToolTile => ({ icon: "cal", label, color: "#c084fc" });
 const gmail = (label = "Gmail"): ToolTile => ({ icon: "mail", label, color: "#ff8a5b" });
 
 /**
@@ -56,7 +56,7 @@ export const ROSTER_STORY: Story = {
       label: "Before",
       title: "Too many things to",
       accent: "check.",
-      caption: "Leave, the roster, and mail, kept apart.",
+      caption: "Leave, the roster, and mail are kept apart.",
       panels: [
         { icon: "cal", label: "Leave calendar", color: "#3dd68c" },
         { icon: "cal", label: "Roster calendar", color: "#7aa2ff" },
@@ -76,7 +76,7 @@ export const ROSTER_STORY: Story = {
       label: "Introducing",
       title: "Team Roster",
       accent: "Manager.",
-      caption: "The 2027 counter roster, running itself.",
+      caption: "Built for the counter teams behind the 2027 roster.",
       device: "phone",
       screen: ["Submit request", "Roster", "My shifts", "Tallies"],
     },
@@ -85,7 +85,7 @@ export const ROSTER_STORY: Story = {
       label: "Building",
       title: "Request",
       accent: "in seconds.",
-      caption: "Leave, MC, swap, WFH and cover, from the web app or by email.",
+      caption: "Leave, MC, swap, WFH, and cover, from the web app or by email.",
       line: "One central record for the request.",
     },
     {
@@ -102,7 +102,7 @@ export const ROSTER_STORY: Story = {
       label: "Automation",
       title: "Approved",
       accent: "in one tap.",
-      caption: "Email and Telegram Approve or Decline. The first decision wins. Hourly checks on weekdays.",
+      caption: "Email and Telegram Approve / Decline. The first decision wins.",
       mode: "approve",
     },
     {
@@ -112,7 +112,7 @@ export const ROSTER_STORY: Story = {
       leftTitle: "Audit log",
       left: ["Staff A requested leave", "Approved", "Roster updated", "Calendar updated"],
       rightTitle: "Backup",
-      right: "A copy of the sheet is kept.",
+      right: "A copy of the Google Sheets roster is kept.",
     },
     {
       kind: "outro",
@@ -120,7 +120,7 @@ export const ROSTER_STORY: Story = {
       line: "Designed with AI.",
       accent: "Built for us.",
       note: "No one edits the roster by hand.",
-      caption: "No one edits the roster by hand.",
+      caption: "",
     },
   ],
 };
@@ -152,8 +152,8 @@ export const STORIES: Record<string, Story> = {
         kind: "intro",
         label: "Introducing",
         title: "Your Say",
-        accent: "on our databases.",
-        caption: "Renewal feedback in a two-minute chat.",
+        accent: "on Our Databases.",
+        caption: "Built for faculty giving database renewal feedback.",
         device: "browser",
         screen: ["Pick a database", "How valuable?", "How often?", "What would you lose?"],
       },
@@ -163,7 +163,7 @@ export const STORIES: Record<string, Story> = {
         title: "One",
         accent: "link.",
         caption: "Faculty open one link and talk only about the databases they use.",
-        line: "One row per database, per person.",
+        line: "One row per database per person.",
       },
       {
         kind: "designed",
@@ -178,7 +178,7 @@ export const STORIES: Record<string, Story> = {
         label: "Automation",
         title: "Ratings,",
         accent: "tallied.",
-        caption: "A summary tab adds up ratings, usage and pillar on its own.",
+        caption: "A summary tab adds up ratings, usage, and pillar on its own.",
         mode: "rows",
       },
       {
@@ -196,7 +196,7 @@ export const STORIES: Record<string, Story> = {
         line: "Designed with AI.",
         accent: "Reasons stay with the ratings.",
         note: "No manual collating for renewal decisions.",
-        caption: "No manual collating for renewal decisions.",
+        caption: "",
       },
     ],
   },
@@ -224,9 +224,9 @@ export const STORIES: Record<string, Story> = {
       {
         kind: "intro",
         label: "Introducing",
-        title: "Research",
+        title: "SUTD Research",
         accent: "Knowledge Map.",
-        caption: "Find SUTD expertise in a few clicks.",
+        caption: "Expertise across themes, subjects, and people.",
         device: "browser",
         screen: ["Theme", "Subject", "Researcher", "Research Portal"],
       },
@@ -235,7 +235,7 @@ export const STORIES: Record<string, Story> = {
         label: "Building",
         title: "A few",
         accent: "clicks.",
-        caption: "By theme, subject, researcher, pillar or research centre.",
+        caption: "By theme, subject, researcher, pillar, or research centre.",
         line: "Every profile links to the Research Portal.",
       },
       {
@@ -250,7 +250,7 @@ export const STORIES: Record<string, Story> = {
         kind: "auto",
         label: "Automation",
         title: "Monday,",
-        accent: "about 9 AM.",
+        accent: "about 9 AM SGT.",
         caption: "A weekly check. It only speaks up when something has changed.",
         mode: "schedule",
       },
@@ -260,7 +260,7 @@ export const STORIES: Record<string, Story> = {
         line: "Designed with AI.",
         accent: "Find a person by theme.",
         note: "Replaces comparing staff lists by hand.",
-        caption: "Replaces comparing staff lists by hand.",
+        caption: "",
       },
     ],
   },
@@ -271,7 +271,7 @@ export const STORIES: Record<string, Story> = {
         kind: "hook",
         label: "Hook",
         words: ["Two profiles.", "A split record.", "The wrong author."],
-        caption: "Illustrative only. No real records.",
+        caption: "Split records make the right author hard to spot.",
       },
       {
         kind: "before",
@@ -319,7 +319,7 @@ export const STORIES: Record<string, Story> = {
         label: "Automation",
         title: "Request",
         accent: "queued.",
-        caption: "Author Feedback Wizard requests, with IDs and outcomes logged in a sheet.",
+        caption: "Author Feedback Wizard requests, with IDs and outcomes logged in a spreadsheet.",
         mode: "sync",
       },
       {
@@ -327,8 +327,9 @@ export const STORIES: Record<string, Story> = {
         label: "Outro",
         line: "Designed with AI.",
         accent: "Less effort for authors.",
-        note: "Illustrative story. No real records.",
-        caption: "Illustrative story. No real records.",
+        note: "Profiles corrected with minimal effort from authors.",
+        caption: "",
+
       },
     ],
   },
@@ -339,7 +340,7 @@ export const STORIES: Record<string, Story> = {
         kind: "hook",
         label: "Hook",
         words: ["Is the room free?", "Did they show up?", "Who checks?"],
-        caption: "A proposal, not a live system.",
+        caption: "A proposed way for students to book and check in themselves.",
       },
       {
         kind: "before",
@@ -356,8 +357,8 @@ export const STORIES: Record<string, Story> = {
       {
         kind: "intro",
         label: "Introducing",
-        title: "Library room",
-        accent: "booking.",
+        title: "Library Room",
+        accent: "Booking.",
         caption: "Students would book through a Telegram bot.",
         device: "phone",
         screen: ["Book a room", "SUTD email", "QR check-in", "Proposal"],
@@ -375,7 +376,7 @@ export const STORIES: Record<string, Story> = {
         label: "Designed with AI",
         title: "A chat,",
         accent: "then the door.",
-        caption: "Proposed tools only. This is not running.",
+        caption: "Proposed tools: Telegram, an email code, and QR check-in.",
         tools: [
           { icon: "chat", label: "Telegram", color: "#7aa2ff" },
           gmail("Email code"),
@@ -385,10 +386,11 @@ export const STORIES: Record<string, Story> = {
       {
         kind: "auto",
         label: "Automation",
-        title: "Remind.",
-        accent: "Then release.",
-        caption: "One-time codes, reminders, check-in and no-show tracking.",
+        title: "Remind,",
+        accent: "then release.",
+        caption: "One-time codes, reminders, check-in, and no-show tracking.",
         mode: "digest",
+        items: ["Reminders", "Check-in", "No-shows"],
       },
       {
         kind: "safe",
@@ -405,7 +407,7 @@ export const STORIES: Record<string, Story> = {
         line: "Designed with AI.",
         accent: "Less staff intervention.",
         note: "A proposal, with privacy safeguards built in.",
-        caption: "A proposal, with privacy safeguards built in.",
+        caption: "",
       },
     ],
   },
@@ -416,16 +418,16 @@ export const STORIES: Record<string, Story> = {
         kind: "hook",
         label: "Hook",
         words: ["Vendor X.", "Vendor Y.", "Vendor Z.", "Another status page."],
-        caption: "Illustrative only. No real records.",
+        caption: "Vendor updates arrive from many places.",
       },
       {
         kind: "before",
         label: "Before",
         title: "One site",
         accent: "at a time.",
-        caption: "Outages, maintenance and content changes, checked vendor by vendor.",
+        caption: "Outages, maintenance, and content changes, checked vendor by vendor.",
         panels: [
-          { icon: "vendor", label: "Status page", color: "#3dd68c" },
+          { icon: "vendor", label: "Vendor status page", color: "#3dd68c" },
           { icon: "read", label: "Release notes", color: "#7aa2ff" },
           { icon: "mail", label: "Another login", color: "#ff8a5b" },
         ],
@@ -445,7 +447,7 @@ export const STORIES: Record<string, Story> = {
         title: "One",
         accent: "short read.",
         caption: "The vendors behind the A–Z databases, gathered together.",
-        line: "On the 1st and the 15th.",
+        line: "On the 1st and 15th.",
       },
       {
         kind: "designed",
@@ -454,7 +456,7 @@ export const STORIES: Record<string, Story> = {
         accent: "vendor news.",
         caption: "AI picks out what needs attention.",
         tools: [
-          { icon: "vendor", label: "Status pages", color: "#7aa2ff" },
+          { icon: "vendor", label: "Vendor status pages", color: "#7aa2ff" },
           { icon: "read", label: "Release notes", color: "#c084fc" },
           { icon: "mail", label: "In-chat digest", color: "#3dd68c" },
         ],
@@ -472,8 +474,8 @@ export const STORIES: Record<string, Story> = {
         label: "Outro",
         line: "Designed with AI.",
         accent: "Twice a month, in one place.",
-        note: "No more checking each vendor site one by one. No real records.",
-        caption: "No more checking each vendor site one by one.",
+        note: "No more checking each vendor's site one by one.",
+        caption: "",
       },
     ],
   },
