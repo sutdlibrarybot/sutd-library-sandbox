@@ -55,4 +55,4 @@ Each project plays a short looping motion story: the problem, the project, how i
 
 ## Stack
 
-Vite and TypeScript, with no UI framework. Geist and Geist Mono are self-hosted through the build, so the page does not call a font CDN. The hero field, motion stories, filters, project nav, card tilt, and workflow diagrams are plain DOM and canvas. `prefers-reduced-motion` holds each story on its outcome and stops drift, tilt, and the marquee.
+Vite and TypeScript, with no UI framework. Geist and Geist Mono are self-hosted through the build, so the page does not call a font CDN. The hero field, motion stories, filters, card tilt, and workflow diagrams are plain DOM and canvas. `prefers-reduced-motion` holds each story on its outcome and stops drift, tilt, and the marquee.

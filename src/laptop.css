@@ -27,10 +27,11 @@
   }
   .wrap { padding-top: calc(22px * var(--s)); }
 
-  /* Hero: 432px tall on desktop = 40% of 1080. Top padding keeps clear of the nav pill. */
+  /* Hero: 432px tall on desktop = 40% of 1080. Top and bottom padding are equal so the
+     hero text sits vertically centred now that the top nav pill is gone. */
   .hero {
     min-height: calc(432px * var(--s));
-    padding-top: calc(72px * var(--s));
+    padding-top: calc(28px * var(--s));
     padding-bottom: calc(28px * var(--s));
   }
   .eyebrow,
@@ -41,20 +42,6 @@
   }
   .lede { font-size: calc(21px * var(--s)); }
   .hero-meta { margin-top: calc(18px * var(--s)); }
-
-  /* Top nav pill scales with the design (desktop: 46px tall, 10px from top). */
-  .topbar {
-    top: max(calc(10px * var(--s)), env(safe-area-inset-top));
-    padding: calc(4px * var(--s)) calc(10px * var(--s)) calc(4px * var(--s)) calc(6px * var(--s));
-  }
-  .navdot {
-    min-width: calc(36px * var(--s));
-    min-height: calc(36px * var(--s));
-    padding: calc(4px * var(--s)) calc(6px * var(--s));
-    font-size: calc(11px * var(--s-label));
-  }
-  .progress { width: calc(64px * var(--s)); margin-left: calc(6px * var(--s)); }
-  .filters { top: calc(62px * var(--s)); }
 
   /* Marquee and filter bar */
   .marquee-track {

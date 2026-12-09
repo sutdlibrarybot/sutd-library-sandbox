@@ -94,7 +94,6 @@ img { max-width: 100%; }
 .mono,
 .chip,
 .pill,
-.navdot,
 .ghost,
 .lnk,
 .caption,
@@ -111,70 +110,6 @@ img { max-width: 100%; }
   font-family: var(--mono);
 }
 
-.topbar {
-  position: fixed;
-  z-index: 30;
-  top: max(10px, env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100vw - 16px);
-  padding: 4px 10px 4px 6px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.84);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.topbar-inner {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.topbar-inner::-webkit-scrollbar { display: none; }
-
-.navlist {
-  display: flex;
-  gap: 0;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.navdot {
-  min-width: 36px;
-  min-height: 36px;
-  padding: 4px 6px;
-  border-radius: 999px;
-  color: var(--dim);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-
-.navdot[aria-current="true"] { color: var(--ink); }
-
-.progress {
-  width: 64px;
-  height: 2px;
-  flex: none;
-  margin-left: 6px;
-  border-radius: 2px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.progress > span {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--acc), var(--vio));
-  transition: width 400ms ease;
-}
-
 .hero {
   position: relative;
   overflow: hidden;
@@ -182,7 +117,7 @@ img { max-width: 100%; }
   align-items: center;
   justify-content: center;
   min-height: 40vh;
-  padding: max(72px, calc(env(safe-area-inset-top) + 62px)) 20px 28px;
+  padding: max(28px, env(safe-area-inset-top)) 20px 28px;
   text-align: center;
   border-bottom: 1px solid var(--line);
 }
@@ -272,11 +207,10 @@ img { max-width: 100%; }
 }
 
 .wrap { padding-top: 22px; }
-#projects { scroll-margin-top: 64px; }
 
 .filters {
   position: sticky;
-  top: 62px;
+  top: 0;
   z-index: 12;
   display: flex;
   flex-wrap: wrap;
@@ -354,7 +288,6 @@ img { max-width: 100%; }
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 700ms ease, transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 300ms;
-  scroll-margin-top: 76px;
 }
 
 .card.in { opacity: 1; transform: none; }
@@ -1197,7 +1130,7 @@ img { max-width: 100%; }
   .split { grid-template-columns: 1fr; }
   .hero {
     min-height: 0;
-    padding: 62px 16px 16px;
+    padding: 28px 16px 28px;
   }
   .hero h1 {
     margin: 8px 0 6px;
@@ -1249,7 +1182,6 @@ img { max-width: 100%; }
   .pill,
   .chip,
   .lnk,
-  .topbar,
   .ghost,
   .internal {
     border: 1px solid CanvasText;

@@ -444,10 +444,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
 
 function mount(root: HTMLElement): void {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const state: { lens: Lens; visible: Map<string, boolean> } = {
-    lens: "all",
-    visible: new Map(),
-  };
+  const state: { lens: Lens } = { lens: "all" };
 
   const canvas = h("canvas", { class: "stars", "aria-hidden": "true" });
   const glow = h("div", { class: "glow", "aria-hidden": "true" });
@@ -501,46 +498,6 @@ function mount(root: HTMLElement): void {
     pointer.on = false;
   });
 
-  const navItems = PROJECTS.map((project) => {
-    const button = h(
-      "button",
-      {
-        type: "button",
-        class: "navdot",
-        "data-id": project.id,
-        title: project.name,
-        "aria-label": `${project.n} ${project.name}`,
-      },
-      project.n,
-    );
-    button.addEventListener("click", () => {
-      document.getElementById(`p-${project.id}`)?.scrollIntoView({
-        behavior: motion.matches ? "auto" : "smooth",
-        block: "start",
-      });
-    });
-    return { project, button, item: h("li", null, button) };
-  });
-
-  const progress = h(
-    "div",
-    {
-      class: "progress",
-      role: "progressbar",
-      "aria-valuemin": "0",
-      "aria-valuemax": String(PROJECTS.length),
-      "aria-valuenow": "0",
-      "aria-label": "Position in the project list",
-    },
-    h("span", null),
-  );
-  const progressFill = progress.querySelector("span");
-  const nav = h(
-    "nav",
-    { class: "topbar", "aria-label": "Projects" },
-    h("div", { class: "topbar-inner" }, h("ol", { class: "navlist" }, ...navItems.map((entry) => entry.item)), progress),
-  );
-
   const lensButtons = LENSES.map((lens) => {
     const button = h(
       "button",
@@ -560,7 +517,6 @@ function mount(root: HTMLElement): void {
   const page = h(
     "div",
     { class: "page" },
-    nav,
     hero,
     h(
       "main",
@@ -595,26 +551,6 @@ function mount(root: HTMLElement): void {
     count.textContent = text;
   }
 
-  function updateNav(): void {
-    const onScreen = PROJECTS.filter((project) => state.visible.get(project.id));
-    const first = onScreen[0];
-    let activeId = "";
-    if (PROJECTS.length === 1 && first) activeId = first.id;
-    else if (onScreen.length > 0 && onScreen.length < PROJECTS.length && first) activeId = first.id;
-    const activeIndex = PROJECTS.findIndex((project) => project.id === activeId);
-    for (const entry of navItems) {
-      const on = entry.project.id === activeId;
-      if (on) entry.button.setAttribute("aria-current", "true");
-      else entry.button.removeAttribute("aria-current");
-    }
-    const pct = activeIndex < 0 ? 0 : ((activeIndex + 1) / PROJECTS.length) * 100;
-    if (progressFill) progressFill.style.width = `${pct}%`;
-    progress.setAttribute("aria-valuemax", String(PROJECTS.length));
-    progress.setAttribute("aria-valuenow", String(activeIndex < 0 ? 0 : activeIndex + 1));
-    const active = PROJECTS[activeIndex];
-    progress.setAttribute("aria-valuetext", active ? active.name : "Top of the page");
-  }
-
   function applyLens(): void {
     document.querySelectorAll<HTMLElement>(".tile").forEach((tile) => {
       const kind = tile.dataset.kind;
@@ -639,7 +575,6 @@ function mount(root: HTMLElement): void {
   root.append(page);
   setupField(canvas, motion, pointer, () => scrollP);
   applyLens();
-  updateNav();
 
   const onScroll = () => {
     const heroHeight = hero.getBoundingClientRect().height || 1;
@@ -656,7 +591,7 @@ function mount(root: HTMLElement): void {
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  for (const node of page.querySelectorAll<HTMLElement>(".pill, .navdot, .ghost, .lnk")) {
+  for (const node of page.querySelectorAll<HTMLElement>(".pill, .ghost, .lnk")) {
     node.addEventListener("pointermove", (event) => {
       if (motion.matches || event.pointerType !== "mouse") return;
       const rect = node.getBoundingClientRect();
@@ -684,18 +619,9 @@ function mount(root: HTMLElement): void {
 
   const observer = new IntersectionObserver(
     (entries) => {
-      let changed = false;
       for (const entry of entries) {
-        const id = (entry.target as HTMLElement).dataset.id;
-        if (!id) continue;
         if (entry.isIntersecting) reveal(entry.target as HTMLElement);
-        const nextVisible = entry.isIntersecting;
-        if ((state.visible.get(id) ?? false) !== nextVisible) {
-          state.visible.set(id, nextVisible);
-          changed = true;
-        }
       }
-      if (changed) updateNav();
     },
     { threshold: 0.2 },
   );
