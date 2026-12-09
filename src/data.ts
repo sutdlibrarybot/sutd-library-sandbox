@@ -1,5 +1,3 @@
-export type Lens = "all" | "ai" | "auto" | "flow";
-
 export interface PublicLink {
   label: string;
   href: string;
@@ -21,7 +19,10 @@ export interface Project {
   links: PublicLink[];
   /** When true, the details panel shows a muted "Internal tool" label instead of a link. */
   internal: boolean;
-  pitch: string;
+  /** Summary-grid copy: what the project does. */
+  summary: string;
+  /** Summary-grid copy: why it matters. */
+  benefit: string;
   write: string;
   ai: string;
   auto: string;
@@ -38,13 +39,6 @@ export interface Shot {
   device: "desktop" | "mobile";
 }
 
-export const LENSES: { v: Lens; l: string }[] = [
-  { v: "all", l: "Everything" },
-  { v: "ai", l: "Applied AI" },
-  { v: "auto", l: "Automation" },
-  { v: "flow", l: "Workflow" },
-];
-
 const FACULTY_CHAT =
   "https://script.google.com/macros/s/AKfycbysyrHZJsZznC4FegW2c5N-353MW1q0KnQA3-ir4A7vPvDtVchcqOueqeLEXlEMaeJi/exec";
 const KNOWLEDGE_MAP =
@@ -58,10 +52,12 @@ export const PROJECTS: Project[] = [
     n: "01",
     name: "Team Roster Manager",
     version: "Version 72",
+    badge: "LIVE",
     chips: ["Google Sheets", "Google Calendar", "Gmail", "Apps Script web app", "Telegram"],
     links: [{ label: "Open", href: ROSTER_APP }],
     internal: false,
-    pitch: "The 2027 counter roster, kept up to date without manual edits.",
+    summary: "AI handles every leave, swap and cover request end to end, from approval to updated roster, with no manual edits.",
+    benefit: "Keeps library services resilient and always staffed, and could roster any SUTD team that runs shifts, such as IT, student services or facilities.",
     write: "Staff send leave, MC, swap, WFH, and cover requests through the roster web app or by email. The bot keeps everyone's shift totals fair.",
     ai: "Reads each incoming request and approval reply, and decides what it needs.",
     auto: "Checks for requests every hour on weekdays and sends an end-of-day summary. Approvals go out by email and as Telegram Approve / Decline buttons; the first decision wins.",
@@ -86,7 +82,8 @@ export const PROJECTS: Project[] = [
     chips: ["Apps Script web app", "Google Sheets"],
     links: [{ label: "Open", href: FACULTY_CHAT }],
     internal: false,
-    pitch: "Database renewal feedback, gathered in a two-minute chat and analysed by AI.",
+    summary: "A two-minute chat replaces the long renewal form, and AI turns faculty input into clear, decision-ready evidence.",
+    benefit: "Puts every subscription dollar where research and teaching need it, and could run any feedback-driven decision across SUTD, from software licences to course reviews.",
     write: "Replaces the long MS Form used for database renewal feedback. Faculty pick only the databases they use, then rate how valuable each is, how often they use it, and what they would lose if it went.",
     ai: "AI analyses the written feedback, grouping comments into themes for each database with names and emails removed, so renewal decisions rest on what faculty actually said.",
     auto: "Every answer lands in Google Sheets, one row per database per person. A summary tab adds up ratings, usage, and pillar on its own.",
@@ -113,7 +110,8 @@ export const PROJECTS: Project[] = [
     chips: ["Apps Script web app", "Google Sheets"],
     links: [{ label: "Open", href: KNOWLEDGE_MAP }],
     internal: false,
-    pitch: "Who at SUTD works on what, for the whole SUTD community.",
+    summary: "AI maps researchers' work to topics, so anyone can find the right SUTD expert in one search, with the directory refreshed weekly.",
+    benefit: "Breaks down silos and speeds up interdisciplinary collaboration, and could help research, industry and outreach teams match partners and media requests to SUTD experts.",
     write: "Anyone at SUTD can enter an interest or topic. It pulls in researchers' profiles and publications, then matches the people whose work fits best, each linked to their Research Portal page.",
     ai: "Reads each researcher's profile and papers, tags them to topics, and matches every search to the closest experts.",
     auto: "Keeps the directory current with a check every Monday at about 9 AM SGT.",
@@ -137,7 +135,8 @@ export const PROJECTS: Project[] = [
     chips: ["Scopus", "ORCID", "Spreadsheet"],
     links: [],
     internal: true,
-    pitch: "Cleaner Scopus profiles for SUTD researchers.",
+    summary: "AI finds and fixes split or wrong Scopus profiles automatically, with minimal effort from researchers.",
+    benefit: "Makes sure every SUTD publication is credited to SUTD, strengthening research standing and rankings visibility, and scales to every researcher who joins.",
     write: "Now in testing. Built to check the Scopus author profiles of every SUTD researcher. It finds Author IDs through public ORCID records and prepares correction requests.",
     ai: "Matches people to the right profiles and spots split or wrong profiles.",
     auto: "Prepares Author Feedback Wizard requests and records request IDs and outcomes in a spreadsheet.",
@@ -158,7 +157,8 @@ export const PROJECTS: Project[] = [
     chips: ["Vendor status pages", "Release notes", "In-chat digest"],
     links: [],
     internal: true,
-    pitch: "Every vendor update, in one short read.",
+    summary: "AI monitors every database vendor and delivers one short round-up twice a month, replacing site-by-site checks.",
+    benefit: "Protects uninterrupted access to research resources, and could watch any vendor or service SUTD relies on, from IT platforms to procurement.",
     write: "Now in testing. Gathers outages, maintenance, and content changes from the vendors behind the A–Z databases, twice a month on the 1st and 15th.",
     ai: "Reads vendor news and status pages and picks out what needs attention.",
     auto: "Weekend round-ups will wait until Monday. When nothing changed, a short “No updates” note will go out.",
@@ -179,7 +179,8 @@ export const PROJECTS: Project[] = [
     chips: ["Proposal", "Telegram bot (proposed)", "QR check-in (proposed)"],
     links: [],
     internal: false,
-    pitch: "A proposal for students to book and check in to library rooms themselves.",
+    summary: "Students book by chatting with an AI assistant and check in by QR code, with reminders and no-show tracking fully automated.",
+    benefit: "Gives students a smarter, fairer experience, and could extend to any bookable campus space, such as labs, makerspaces and meeting rooms, with privacy by design.",
     write: "Students would book through a Telegram bot, verify once with their SUTD email, and check in with a QR code at the room.",
     ai: "A booking assistant students chat with in Telegram.",
     auto: "One-time email codes, reminders, check-in, and no-show tracking, with booking data deleted automatically.",

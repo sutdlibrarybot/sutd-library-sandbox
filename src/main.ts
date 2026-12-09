@@ -1,7 +1,8 @@
+import "./summary.css";
 import "./laptop.css";
 import "./cta.css";
 import "./gallery.css";
-import { LENSES, PROJECTS, type Lens, type Project, type Shot, type Step } from "./data";
+import { PROJECTS, type Project, type Shot, type Step } from "./data";
 import { STORIES } from "./stories";
 import { mountStory, type StoryController } from "./story";
 
@@ -325,7 +326,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
   const story = mountStory(storyHost, STORIES[project.id] ?? STORIES.roster, motion);
   const figure = h("figure", { class: "media" }, storyHost);
 
-  const tileDefs: { k: Lens; label: string; body: string }[] = [
+  const tileDefs: { k: "ai" | "auto" | "flow"; label: string; body: string }[] = [
     { k: "ai", label: "Applied AI", body: project.ai },
     { k: "auto", label: "Automation", body: project.auto },
     { k: "flow", label: "Workflow streamlined", body: project.flow },
@@ -412,7 +413,6 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
     },
     h("div", { class: "card-head" }, meta, hasLink ? h("div", { class: "cta-top" }, makeCta()) : null),
     h("h2", { id: `name-${project.id}` }, project.name),
-    h("p", { class: "pitch" }, project.pitch),
     chips,
     hasLink ? h("div", { class: "cta-row" }, makeCta()) : null,
     h("div", { class: "split" }, figure, tiles),
@@ -444,7 +444,6 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
 
 function mount(root: HTMLElement): void {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const state: { lens: Lens } = { lens: "all" };
 
   const canvas = h("canvas", { class: "stars", "aria-hidden": "true" });
   const glow = h("div", { class: "glow", "aria-hidden": "true" });
@@ -498,19 +497,71 @@ function mount(root: HTMLElement): void {
     pointer.on = false;
   });
 
-  const lensButtons = LENSES.map((lens) => {
-    const button = h(
-      "button",
-      { type: "button", class: "pill", "data-lens": lens.v, "aria-pressed": lens.v === "all" ? "true" : "false" },
-      lens.l,
+  let glowTimer = 0;
+  let glowing: HTMLElement | null = null;
+  const highlightCard = (card: HTMLElement) => {
+    if (glowing) glowing.classList.remove("glow-hit");
+    window.clearTimeout(glowTimer);
+    // Restart the animation if the same box is clicked again.
+    void card.offsetWidth;
+    card.classList.add("glow-hit");
+    glowing = card;
+    glowTimer = window.setTimeout(() => {
+      card.classList.remove("glow-hit");
+      glowing = null;
+    }, 1500);
+  };
+
+  const summary = h("nav", { class: "summary", "aria-label": "Project summary" });
+  const summaryList = h("ol", { class: "summary-grid" });
+  for (const project of PROJECTS) {
+    const target = "#p-" + project.id;
+    const box = h(
+      "a",
+      { class: "summary-box", href: target },
+      h(
+        "span",
+        { class: "meta summary-meta" },
+        h("span", { class: "num" }, project.badge ? `${project.n} ·` : project.n),
+        project.badge ? h("span", { class: "chip badge" }, project.badge) : null,
+      ),
+      h("span", { class: "summary-name" }, project.name),
+      h("span", { class: "summary-text" }, project.summary),
+      h("span", { class: "summary-benefit" }, project.benefit),
     );
-    button.addEventListener("click", () => {
-      state.lens = lens.v;
-      applyLens();
+    box.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const card = document.getElementById("p-" + project.id);
+      if (!card) return;
+      event.preventDefault();
+      history.replaceState(null, "", target);
+      if (motion.matches) {
+        card.scrollIntoView({ behavior: "auto", block: "start" });
+        highlightCard(card);
+        return;
+      }
+      // Start the glow once the smooth scroll has landed on the card: poll until the
+      // scroll position stops changing (with a safety cap).
+      let lastY = window.scrollY;
+      let still = 0;
+      const started = performance.now();
+      const poll = () => {
+        const y = window.scrollY;
+        still = Math.abs(y - lastY) < 0.5 ? still + 1 : 0;
+        lastY = y;
+        if (still >= 4 || performance.now() - started > 3000) {
+          highlightCard(card);
+          return;
+        }
+        window.setTimeout(poll, 60);
+      };
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.setTimeout(poll, 120);
     });
-    return button;
-  });
-  const count = h("p", { class: "count", "aria-live": "polite" });
+    summaryList.append(h("li", { class: "summary-item" }, box));
+  }
+  summary.append(summaryList);
+
   const built = PROJECTS.map((project) => createCard(project, motion));
   const list = h("div", { class: "list" }, ...built.map((entry) => entry.card));
 
@@ -521,12 +572,7 @@ function mount(root: HTMLElement): void {
     h(
       "main",
       { id: "projects", class: "wrap" },
-      h(
-        "div",
-        { class: "filters" },
-        h("div", { class: "filter-group", role: "group", "aria-labelledby": "lens-label" }, h("span", { id: "lens-label", class: "filter-label" }, "Explore by"), ...lensButtons),
-      ),
-      count,
+      summary,
       list,
     ),
     h(
@@ -541,29 +587,6 @@ function mount(root: HTMLElement): void {
     ),
   );
 
-  function updateCount(): void {
-    const total = PROJECTS.length;
-    let text = `Showing ${total} of ${PROJECTS.length}`;
-    if (state.lens !== "all") {
-      const label = LENSES.find((item) => item.v === state.lens)?.l ?? "";
-      text += ` · Highlighting ${label}`;
-    }
-    count.textContent = text;
-  }
-
-  function applyLens(): void {
-    document.querySelectorAll<HTMLElement>(".tile").forEach((tile) => {
-      const kind = tile.dataset.kind;
-      const hi = state.lens === kind;
-      tile.classList.toggle("hi", hi);
-      tile.classList.toggle("dim", state.lens !== "all" && !hi);
-    });
-    for (const button of lensButtons) {
-      button.setAttribute("aria-pressed", button.dataset.lens === state.lens ? "true" : "false");
-    }
-    updateCount();
-  }
-
   const names = ["Google Sheets", "Google Calendar", "Gmail", "Apps Script web app", "Telegram", "Scopus", "ORCID", "Spreadsheet", "Vendor status pages", "Release notes", "In-chat digest", "QR check-in"];
   const track = h("div", { class: "marquee-track" });
   for (let copy = 0; copy < 2; copy += 1) {
@@ -574,7 +597,6 @@ function mount(root: HTMLElement): void {
 
   root.append(page);
   setupField(canvas, motion, pointer, () => scrollP);
-  applyLens();
 
   const onScroll = () => {
     const heroHeight = hero.getBoundingClientRect().height || 1;
@@ -591,7 +613,7 @@ function mount(root: HTMLElement): void {
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  for (const node of page.querySelectorAll<HTMLElement>(".pill, .ghost, .lnk")) {
+  for (const node of page.querySelectorAll<HTMLElement>(".ghost, .lnk")) {
     node.addEventListener("pointermove", (event) => {
       if (motion.matches || event.pointerType !== "mouse") return;
       const rect = node.getBoundingClientRect();
