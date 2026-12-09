@@ -51,8 +51,8 @@ This build's asset prefix is the GitHub Pages project path. A Vercel deploy at t
 
 In-app bot links, internal Google Sheets, and the private room-booking proposal link are not in this site. Team Roster Manager, Scopus Profile Builder, and E-resources Round-up show a muted "Internal tool" label instead of a button. Your Say and the Knowledge Map keep their public Apps Script links.
 
-Videos and posters live in `public/media/`. Scopus and E-resources are labelled as illustrative flows with no real records. The Knowledge Map caption notes that a clip may show an earlier build.
+Each project plays a short looping motion story: the problem, the project, how it works, and what changes. Labels are generic. Scopus and E-resources are marked as having no real records. Room booking is a proposal, not a live system. The roster story copy lives in `src/stories.ts` as `ROSTER_STORY`.
 
 ## Stack
 
-Vite and TypeScript, with no UI framework. Geist and Geist Mono are self-hosted through the build, so the page does not call a font CDN. Filters, the project nav, card tilt, scroll reveal, workflow diagrams, details panels, and click-to-play video are plain DOM. `prefers-reduced-motion` stops the starfield drift, glow follow, tilt, staggered motion, and the auto-stepping diagram.
+Vite and TypeScript, with no UI framework. Geist and Geist Mono are self-hosted through the build, so the page does not call a font CDN. The hero field, motion stories, filters, project nav, card tilt, and workflow diagrams are plain DOM and canvas. `prefers-reduced-motion` holds each story on its outcome and stops drift, tilt, and the marquee.

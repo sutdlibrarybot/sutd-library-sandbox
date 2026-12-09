@@ -1,8 +1,6 @@
 import { GROUPS, LENSES, PROJECTS, type Lens, type Project, type Step } from "./data";
-
-function asset(path: string): string {
-  return `${import.meta.env.BASE_URL}${path}`;
-}
+import { STORIES } from "./stories";
+import { mountStory, type StoryController } from "./story";
 
 function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -35,19 +33,19 @@ function setDrawer(drawer: HTMLElement, button: HTMLButtonElement | null, open: 
   }
 }
 
-function setupStars(canvas: HTMLCanvasElement, motion: MediaQueryList): void {
+function setupField(canvas: HTMLCanvasElement, motion: MediaQueryList, pointer: { x: number; y: number; on: boolean }, scrollOf: () => number): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   let raf = 0;
   let width = 0;
   let height = 0;
+  let visible = true;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const stars = Array.from({ length: 140 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    z: Math.random() * 0.8 + 0.2,
-    p: Math.random() * 6.28,
-  }));
+  const stars = Array.from({ length: 96 }, () => {
+    const x = Math.random();
+    const y = Math.random();
+    return { x, y, ox: x, oy: y, z: Math.random() * 0.75 + 0.25, p: Math.random() * 6.28 };
+  });
 
   const size = () => {
     width = canvas.clientWidth;
@@ -60,18 +58,50 @@ function setupStars(canvas: HTMLCanvasElement, motion: MediaQueryList): void {
   const draw = (time: number) => {
     ctx.clearRect(0, 0, width, height);
     const reduce = motion.matches;
+    const drift = reduce ? 0 : 0.00005 + scrollOf() * 0.00012;
     for (const star of stars) {
       if (!reduce) {
-        star.x -= 0.00006 * star.z;
+        star.x += (star.ox - star.x) * 0.02;
+        star.y += (star.oy - star.y) * 0.02;
+        star.x -= drift * star.z;
         if (star.x < 0) star.x += 1;
+        if (pointer.on && width > 0) {
+          const dx = pointer.x - star.x * width;
+          const dy = pointer.y - star.y * height;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 140 && dist > 1) {
+            const push = ((140 - dist) / 140) * 0.012;
+            star.x -= (dx / width) * push;
+            star.y -= (dy / height) * push;
+          }
+        }
       }
-      const twinkle = reduce ? 0.6 : 0.45 + 0.4 * Math.sin(time / 900 + star.p);
+      const twinkle = reduce ? 0.7 : 0.4 + 0.45 * Math.sin(time / 800 + star.p);
       ctx.globalAlpha = twinkle * star.z;
-      ctx.fillStyle = star.z > 0.85 ? "#C9D0FF" : "#FFFFFF";
-      ctx.fillRect(star.x * width, star.y * height, star.z * 1.6, star.z * 1.6);
+      ctx.fillStyle = star.z > 0.82 ? "#C9D0FF" : "#FFFFFF";
+      ctx.fillRect(star.x * width, star.y * height, star.z * 1.7, star.z * 1.7);
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < stars.length; i += 1) {
+      const a = stars[i];
+      if (!a) continue;
+      for (let j = i + 1; j < stars.length; j += 1) {
+        const b = stars[j];
+        if (!b) continue;
+        const dx = (a.x - b.x) * width;
+        const dy = (a.y - b.y) * height;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 108) continue;
+        ctx.globalAlpha = (1 - dist / 108) * 0.28;
+        ctx.strokeStyle = "#8EA0FF";
+        ctx.beginPath();
+        ctx.moveTo(a.x * width, a.y * height);
+        ctx.lineTo(b.x * width, b.y * height);
+        ctx.stroke();
+      }
     }
     ctx.globalAlpha = 1;
-    if (!reduce) raf = requestAnimationFrame(draw);
+    if (!reduce && visible && !document.hidden) raf = requestAnimationFrame(draw);
   };
 
   const start = () => {
@@ -81,11 +111,15 @@ function setupStars(canvas: HTMLCanvasElement, motion: MediaQueryList): void {
   };
 
   start();
-  const observer = new ResizeObserver(() => {
+  new ResizeObserver(() => {
     size();
     if (motion.matches) draw(performance.now());
-  });
-  observer.observe(canvas);
+  }).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry?.isIntersecting ?? true;
+    if (visible) start();
+    else cancelAnimationFrame(raf);
+  }).observe(canvas);
   motion.addEventListener("change", start);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) cancelAnimationFrame(raf);
@@ -179,27 +213,6 @@ function setupFlow(flow: HTMLElement, steps: Step[], motion: MediaQueryList): ()
   };
 }
 
-function bindPlayer(poster: HTMLElement, button: HTMLButtonElement, project: Project): void {
-  button.addEventListener("click", () => {
-    const video = document.createElement("video");
-    video.className = "player";
-    video.controls = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    video.poster = asset(project.poster);
-    video.tabIndex = -1;
-    video.setAttribute("aria-label", project.alt);
-    const source = document.createElement("source");
-    source.src = asset(project.video);
-    source.type = "video/mp4";
-    video.append(source);
-    poster.replaceWith(video);
-    video.focus({ preventScroll: true });
-    void video.play().catch(() => undefined);
-  });
-}
-
 function reveal(card: HTMLElement): void {
   if (card.dataset.revealed === "1") return;
   card.dataset.revealed = "1";
@@ -207,7 +220,7 @@ function reveal(card: HTMLElement): void {
   window.setTimeout(() => card.classList.add("settled"), 900);
 }
 
-function createCard(project: Project, motion: MediaQueryList): { card: HTMLElement; stopFlow: () => void } {
+function createCard(project: Project, motion: MediaQueryList): { card: HTMLElement; stopFlow: () => void; story: StoryController; storyHost: HTMLElement } {
   const meta = h("div", { class: "meta" }, h("span", { class: "num" }, `${project.n} /`));
   if (project.badge) meta.append(h("span", { class: "chip badge" }, project.badge));
   if (project.version) meta.append(h("span", { class: "chip version" }, project.version));
@@ -215,29 +228,12 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
   const chips = h("div", { class: "chips" });
   for (const chip of project.chips) chips.append(h("span", { class: "chip" }, chip));
 
-  const poster = h("div", { class: "poster" });
-  const imageAttrs: Record<string, string> = {
-    src: asset(project.poster),
-    alt: project.alt,
-    width: "1280",
-    height: "720",
-    decoding: "async",
-  };
-  if (project.n === "01") imageAttrs.fetchpriority = "high";
-  else imageAttrs.loading = "lazy";
-  const play = h(
-    "button",
-    { type: "button", class: "play", "aria-label": `Play: ${project.alt}` },
-    h("span", { class: "pbtn", "aria-hidden": "true" }, "▶"),
-    h("span", { class: "play-label" }, "PLAY"),
-  );
-  poster.append(h("img", imageAttrs), play);
-  bindPlayer(poster, play, project);
-
+  const storyHost = h("div", { class: "story-host" });
+  const story = mountStory(storyHost, STORIES[project.id] ?? STORIES.roster, motion);
   const figure = h(
     "figure",
     { class: "media" },
-    poster,
+    storyHost,
     h("figcaption", { class: "caption" }, project.media),
   );
 
@@ -341,6 +337,8 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
     const x = ((event.clientY - rect.top) / rect.height - 0.5) * -3;
     const y = ((event.clientX - rect.left) / rect.width - 0.5) * 4;
     card.style.transform = `perspective(1400px) rotateX(${x}deg) rotateY(${y}deg)`;
+    card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+    card.style.setProperty("--my", `${event.clientY - rect.top}px`);
   });
   const resetTilt = () => {
     card.style.transform = "";
@@ -351,7 +349,7 @@ function createCard(project: Project, motion: MediaQueryList): { card: HTMLEleme
   if (motion.matches) reveal(card);
   else window.setTimeout(() => reveal(card), 1600);
 
-  return { card, stopFlow: setupFlow(flow, project.steps, motion) };
+  return { card, stopFlow: setupFlow(flow, project.steps, motion), story, storyHost };
 }
 
 function mount(root: HTMLElement): void {
@@ -364,26 +362,46 @@ function mount(root: HTMLElement): void {
 
   const canvas = h("canvas", { class: "stars", "aria-hidden": "true" });
   const glow = h("div", { class: "glow", "aria-hidden": "true" });
+  const title = h("h1", { class: "reveal-title" });
+  for (const [index, word] of ["Applied", "AI", "at", "SUTD", "Library."].entries()) {
+    const inner = h("span", { class: "word-in" }, word);
+    inner.style.animationDelay = `${90 + index * 70}ms`;
+    title.append(h("span", { class: "word" }, inner));
+  }
+  const heroCopy = h(
+    "div",
+    { class: "hero-copy" },
+    h("div", { class: "eyebrow rise" }, "SUTD LIBRARY // PROJECTS // 2026"),
+    title,
+    h("p", { class: "lede rise d2" }, "The library's work, reimagined."),
+    h("div", { class: "hero-meta rise d3" }, "6 PROJECTS · AI · AUTOMATION · WORKFLOW"),
+  );
   const hero = h(
     "header",
     { class: "hero" },
+    h("div", { class: "mesh mesh-a", "aria-hidden": "true" }),
+    h("div", { class: "mesh mesh-b", "aria-hidden": "true" }),
     glow,
     h("div", { class: "vignette", "aria-hidden": "true" }),
     canvas,
-    h(
-      "div",
-      { class: "hero-copy" },
-      h("div", { class: "eyebrow rise" }, "SUTD LIBRARY // PROJECTS // 2026"),
-      h("h1", { class: "rise d1" }, "Applied AI at SUTD Library."),
-      h("p", { class: "lede rise d2" }, "The library's work, reimagined."),
-      h("div", { class: "hero-meta rise d3" }, "6 PROJECTS · AI · AUTOMATION · WORKFLOW"),
-    ),
+    heroCopy,
   );
+  const pointer = { x: 0, y: 0, on: false };
+  let scrollP = 0;
   hero.addEventListener("pointermove", (event) => {
     if (motion.matches || event.pointerType !== "mouse") return;
     const rect = hero.getBoundingClientRect();
-    glow.style.left = `${((event.clientX - rect.left) / rect.width) * 100}%`;
-    glow.style.top = `${((event.clientY - rect.top) / rect.height) * 100}%`;
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    glow.style.left = `${x}%`;
+    glow.style.top = `${y}%`;
+    pointer.x = event.clientX - rect.left;
+    pointer.y = event.clientY - rect.top;
+    pointer.on = true;
+    hero.style.setProperty("--px", `${(x - 50) / 50}`);
+  });
+  hero.addEventListener("pointerleave", () => {
+    pointer.on = false;
   });
 
   const navItems = PROJECTS.map((project) => {
@@ -485,7 +503,7 @@ function mount(root: HTMLElement): void {
         h(
           "p",
           { class: "fine" },
-          "Screen clips use sample or test data · flow animations are illustrative · room booking is a proposal",
+          "Stories use generic sample labels · animations are illustrative · room booking is a proposal",
         ),
       ),
     ),
@@ -540,11 +558,38 @@ function mount(root: HTMLElement): void {
   }
 
   function applyGroup(): void {
+    const before = new Map<HTMLElement, DOMRect>();
+    if (!motion.matches) {
+      for (const entry of built) {
+        if (!entry.card.hidden) before.set(entry.card, entry.card.getBoundingClientRect());
+      }
+    }
     for (const project of PROJECTS) {
       const card = document.getElementById(`p-${project.id}`);
       const show = matches(project);
       if (card) card.hidden = !show;
       if (!show) state.visible.set(project.id, false);
+    }
+    if (!motion.matches) {
+      for (const entry of built) {
+        if (entry.card.hidden) continue;
+        const prev = before.get(entry.card);
+        const next = entry.card.getBoundingClientRect();
+        if (!prev) {
+          entry.card.animate(
+            [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+            { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" },
+          );
+          continue;
+        }
+        const dx = prev.left - next.left;
+        const dy = prev.top - next.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+        entry.card.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+          { duration: 480, easing: "cubic-bezier(.2,.7,.2,1)" },
+        );
+      }
     }
     for (const button of groupButtons) {
       button.setAttribute("aria-pressed", button.dataset.group === state.group ? "true" : "false");
@@ -554,10 +599,59 @@ function mount(root: HTMLElement): void {
     updateNav();
   }
 
+  const names = ["Google Sheets", "Google Calendar", "Gmail", "Apps Script", "Telegram", "Scopus", "ORCID", "Research profiles", "Vendor status", "QR check-in"];
+  const track = h("div", { class: "marquee-track" });
+  for (let copy = 0; copy < 2; copy += 1) {
+    for (const name of names) track.append(h("span", null, name), h("span", { class: "marquee-dot", "aria-hidden": "true" }, "·"));
+  }
+  const marquee = h("div", { class: "marquee", "aria-hidden": "true" }, track);
+  page.insertBefore(marquee, page.querySelector("main"));
+
   root.append(page);
-  setupStars(canvas, motion);
+  setupField(canvas, motion, pointer, () => scrollP);
   applyLens();
   applyGroup();
+
+  const onScroll = () => {
+    const heroHeight = hero.getBoundingClientRect().height || 1;
+    scrollP = Math.min(1, window.scrollY / heroHeight);
+    hero.style.setProperty("--scroll", String(scrollP));
+    if (motion.matches) {
+      heroCopy.style.transform = "";
+      heroCopy.style.opacity = "";
+      return;
+    }
+    heroCopy.style.transform = `translateY(${window.scrollY * 0.16}px)`;
+    heroCopy.style.opacity = String(Math.max(0, 1 - scrollP * 0.9));
+  };
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  for (const node of page.querySelectorAll<HTMLElement>(".pill, .navdot, .ghost, .lnk")) {
+    node.addEventListener("pointermove", (event) => {
+      if (motion.matches || event.pointerType !== "mouse") return;
+      const rect = node.getBoundingClientRect();
+      const x = (event.clientX - (rect.left + rect.width / 2)) * 0.28;
+      const y = (event.clientY - (rect.top + rect.height / 2)) * 0.4;
+      node.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    node.addEventListener("pointerleave", () => {
+      node.style.transform = "";
+    });
+  }
+
+  const storyObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const found = built.find((item) => item.storyHost === entry.target);
+        if (!found) continue;
+        if (entry.isIntersecting) found.story.start();
+        else found.story.stop();
+      }
+    },
+    { threshold: 0.45 },
+  );
+  for (const entry of built) storyObserver.observe(entry.storyHost);
 
   const observer = new IntersectionObserver(
     (entries) => {

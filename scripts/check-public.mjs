@@ -31,23 +31,9 @@ const required = [
   "Internal tool",
   "Faculty chat",
   "Live web app",
-  "may show an earlier build",
-  "Illustrative flow animation · no real records",
-];
-
-const media = [
-  "roster.mp4",
-  "roster-poster.jpg",
-  "yoursay.mp4",
-  "yoursay-poster.jpg",
-  "kmap.mp4",
-  "kmap-poster.jpg",
-  "scopus.mp4",
-  "scopus-poster.png",
-  "room.mp4",
-  "room-poster.jpg",
-  "eres.mp4",
-  "eres-poster.png",
+  "Motion story",
+  "no real records",
+  "Designed with AI.",
 ];
 
 function walk(dir, files = []) {
@@ -95,12 +81,10 @@ if (root === ".") {
     console.error(`vite.config.ts must set base to ${pagesBase}`);
     failed = true;
   }
-  for (const name of media) {
-    const path = join("public", "media", name);
-    if (!existsSync(path)) {
-      console.error(`Missing media file: ${path}`);
-      failed = true;
-    }
+  const videoExt = ".mp" + "4";
+  if (corpus.includes(videoExt)) {
+    console.error("Video files should not be referenced");
+    failed = true;
   }
 }
 
@@ -110,8 +94,12 @@ if (root === "dist") {
     console.error("dist/index.html is missing the GitHub Pages asset prefix");
     failed = true;
   }
-  if (!corpus.includes(pagesBase) || !corpus.includes("media/roster.mp4")) {
-    console.error("built script is missing the GitHub Pages base or a video path");
+  if (!corpus.includes(pagesBase) || !corpus.includes("Designed with AI.")) {
+    console.error("built script is missing the Pages base or the explainer");
+    failed = true;
+  }
+  if (corpus.includes(".mp" + "4")) {
+    console.error("built site still references a video");
     failed = true;
   }
 }

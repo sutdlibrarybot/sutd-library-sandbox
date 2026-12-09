@@ -28,8 +28,6 @@ export interface Project {
   auto: string;
   flow: string;
   steps: Step[];
-  video: string;
-  poster: string;
   alt: string;
   media: string;
 }
@@ -77,10 +75,8 @@ export const PROJECTS: Project[] = [
       { k: "APPROVAL", t: "Email + Telegram Approve / Decline" },
       { k: "OUTPUT", t: "Calendar and sheet updated, shifts balanced" },
     ],
-    video: "media/roster.mp4",
-    poster: "media/roster-poster.jpg",
-    alt: "Excerpts from the Team Roster how-to video, using sample data",
-    media: "Excerpts from the team's how-to video · sample data",
+    alt: "Motion story: roster changes by hand, then a request read by AI, approved, and balanced",
+    media: "Motion story · sample labels",
   },
   {
     id: "yoursay",
@@ -102,10 +98,8 @@ export const PROJECTS: Project[] = [
       { k: "OUTPUT", t: "One row per database per person" },
       { k: "SUMMARY", t: "Ratings and usage tallied automatically" },
     ],
-    video: "media/yoursay.mp4",
-    poster: "media/yoursay-poster.jpg",
-    alt: "Screens from the Your Say chat, using Test Demo data",
-    media: "Screens from the live chat · Test Demo data",
+    alt: "Motion story: a long feedback form, then a short chat that tallies itself",
+    media: "Motion story · sample labels",
   },
   {
     id: "kmap",
@@ -127,10 +121,8 @@ export const PROJECTS: Project[] = [
       { k: "OUTPUT", t: "Interactive map of themes and people" },
       { k: "WEEKLY", t: "Monday check flags what changed" },
     ],
-    video: "media/kmap.mp4",
-    poster: "media/kmap-poster.jpg",
-    alt: "Screens from the Research Knowledge Map web app",
-    media: "Saved screen previews · public directory data · may show an earlier build",
+    alt: "Motion story: staff lists compared by hand, then a map of expertise",
+    media: "Motion story · generic labels",
   },
   {
     id: "scopus",
@@ -151,10 +143,8 @@ export const PROJECTS: Project[] = [
       { k: "AI", t: "Spots split or wrong profiles" },
       { k: "OUTPUT", t: "Correction requests, IDs logged in a sheet" },
     ],
-    video: "media/scopus.mp4",
-    poster: "media/scopus-poster.png",
-    alt: "Animated flow: sources, matching, profile check, correction requests",
-    media: "Illustrative flow animation · no real records",
+    alt: "Motion story: split profiles found from public sources, then a correction queued",
+    media: "Motion story · no real records",
   },
   {
     id: "room",
@@ -176,10 +166,8 @@ export const PROJECTS: Project[] = [
       { k: "CHECK IN", t: "QR code at the room" },
       { k: "TRACK", t: "No-shows tracked, data auto-deleted" },
     ],
-    video: "media/room.mp4",
-    poster: "media/room-poster.jpg",
-    alt: "Design mockups from the room booking proposal",
-    media: "Design mockups from the proposal · not a live system",
+    alt: "Motion story: a proposed booking flow with email verify and QR check-in",
+    media: "Motion story · not a live system",
   },
   {
     id: "eres",
@@ -200,9 +188,7 @@ export const PROJECTS: Project[] = [
       { k: "OUTPUT", t: "Round-up on the 1st and 15th" },
       { k: "QUIET", t: "Short 'no updates' note" },
     ],
-    video: "media/eres.mp4",
-    poster: "media/eres-poster.png",
-    alt: "Animated flow: vendor sources, AI reading, round-up",
-    media: "Illustrative flow animation · no real records",
+    alt: "Motion story: vendor sites checked one by one, then one short round-up",
+    media: "Motion story · no real records",
   },
 ];
