@@ -168,9 +168,9 @@ export const STORIES: Record<string, Story> = {
       {
         kind: "designed",
         label: "Designed with AI",
-        title: "A conversational",
-        accent: "check-in.",
-        caption: "With approval, comments can be summed up with names and emails removed.",
+        title: "Feedback,",
+        accent: "analysed.",
+        caption: "AI groups comments into themes for each database, with names and emails removed.",
         tools: [script("Apps Script"), sheets()],
       },
       {
@@ -184,11 +184,11 @@ export const STORIES: Record<string, Story> = {
       {
         kind: "safe",
         label: "Safeguards",
-        caption: "Names and emails can be removed before comments are summed up.",
+        caption: "Names and emails are removed before comments are analysed.",
         leftTitle: "Kept",
         left: ["The rating", "How often", "The written reason"],
         rightTitle: "Removed",
-        right: "Names and emails, when a summary is approved.",
+        right: "Names and emails, before AI analysis.",
       },
       {
         kind: "outro",
