@@ -226,7 +226,7 @@ export const STORIES: Record<string, Story> = {
         label: "Introducing",
         title: "SUTD Human",
         accent: "Library.",
-        caption: "Any interest, matched to the right people.",
+        caption: "Who at SUTD works on what, for everyone to see.",
         device: "browser",
         screen: ["Topic", "Matched researchers", "Papers", "Research Portal"],
       },
