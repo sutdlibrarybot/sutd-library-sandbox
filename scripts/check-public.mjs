@@ -87,13 +87,32 @@ if (uniqueLinks.length !== 2) {
   failed = true;
 }
 
+const pagesBase = "/sutd-library-ai-showcase/";
+
 if (root === ".") {
+  const viteConfig = readFileSync("vite.config.ts", "utf8");
+  if (!viteConfig.includes(`base: "${pagesBase}"`)) {
+    console.error(`vite.config.ts must set base to ${pagesBase}`);
+    failed = true;
+  }
   for (const name of media) {
     const path = join("public", "media", name);
     if (!existsSync(path)) {
       console.error(`Missing media file: ${path}`);
       failed = true;
     }
+  }
+}
+
+if (root === "dist") {
+  const index = readFileSync("dist/index.html", "utf8");
+  if (!index.includes(`${pagesBase}assets/`)) {
+    console.error("dist/index.html is missing the GitHub Pages asset prefix");
+    failed = true;
+  }
+  if (!corpus.includes(pagesBase) || !corpus.includes("media/roster.mp4")) {
+    console.error("built script is missing the GitHub Pages base or a video path");
+    failed = true;
   }
 }
 
