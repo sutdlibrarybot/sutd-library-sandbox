@@ -14,9 +14,12 @@
 .summary-item { display: flex; min-width: 0; }
 
 .summary-box {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* top row | title | summary (absorbs extra height) | benefit */
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   width: 100%;
+  height: 100%;
   position: relative;
   padding: 22px 24px 24px;
   border: 1px solid var(--line);
@@ -131,7 +134,7 @@
 
 .summary-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }
@@ -148,3 +151,9 @@
    even though .chip uppercases its text. Cards keep the full "Version N". */
 .summary-meta .chip.summary-version { text-transform: none; }
 
+/* Equal box heights across all rows on the 3-column and 2-column layouts.
+   Phones (1 column) keep natural heights: equalising them leaves a large
+   empty gap in the shorter boxes (about 36% at 390px, over 50% at 360px). */
+@media (min-width: 761px) {
+  .summary-grid { grid-auto-rows: 1fr; }
+}

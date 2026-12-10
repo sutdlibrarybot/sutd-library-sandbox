@@ -589,6 +589,27 @@ function mount(root: HTMLElement): void {
   }
   summary.append(summaryList);
 
+  // Align internal sections across summary boxes: give every top row and every
+  // benefit block the height of the tallest one, so titles, summaries and
+  // dividers start at the same vertical position. Box heights themselves are
+  // equalised by grid-auto-rows: 1fr.
+  const phoneSummary = window.matchMedia("(max-width: 760px)");
+  const syncSummarySections = () => {
+    const tops = [...summaryList.querySelectorAll<HTMLElement>(".summary-top")];
+    const benefits = [...summaryList.querySelectorAll<HTMLElement>(".summary-benefit")];
+    for (const el of [...tops, ...benefits]) el.style.minHeight = "";
+    if (phoneSummary.matches) return;
+    const maxOf = (els: HTMLElement[]) =>
+      Math.ceil(Math.max(0, ...els.map((el) => el.getBoundingClientRect().height)));
+    const topMax = maxOf(tops);
+    const benefitMax = maxOf(benefits);
+    for (const el of tops) el.style.minHeight = `${topMax}px`;
+    for (const el of benefits) el.style.minHeight = `${benefitMax}px`;
+  };
+  syncSummarySections();
+  new ResizeObserver(() => syncSummarySections()).observe(summaryList);
+  if (document.fonts?.ready) document.fonts.ready.then(() => syncSummarySections());
+
   const built = PROJECTS.map((project) => createCard(project, motion));
   const list = h("div", { class: "list" }, ...built.map((entry) => entry.card));
 
