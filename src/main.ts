@@ -455,10 +455,10 @@ function mount(root: HTMLElement): void {
     inner.style.animationDelay = `${90 + index * 70}ms`;
     line.append(h("span", { class: "word" }, inner));
   };
-  ["Applied", "AI", "at"].forEach((word, index) => addWord(lineA, word, index));
-  addWord(lineB, "SUTD", 3, true);
+  ["Applied", "Agentic", "AI", "at"].forEach((word, index) => addWord(lineA, word, index));
+  addWord(lineB, "SUTD", 4, true);
   const library = h("span", { class: "word-in" }, h("span", { class: "accent-text" }, "Library"));
-  library.style.animationDelay = `${90 + 4 * 70}ms`;
+  library.style.animationDelay = `${90 + 5 * 70}ms`;
   lineB.append(h("span", { class: "word" }, library));
   title.append(lineA, lineB);
   const heroCopy = h(
@@ -467,7 +467,7 @@ function mount(root: HTMLElement): void {
     h("div", { class: "eyebrow rise" }, "SUTD LIBRARY · PROJECTS · 2026"),
     title,
     h("p", { class: "lede rise d2" }, "The library's work, reimagined."),
-    h("div", { class: "hero-meta rise d3" }, "6 PROJECTS · AI · AUTOMATION · WORKFLOW"),
+    h("div", { class: "hero-meta rise d3" }, "6 PROJECTS · AGENTIC AI · AUTOMATION · WORKFLOW"),
   );
   const hero = h(
     "header",

@@ -1,4 +1,4 @@
-# Applied AI at SUTD Library
+# Applied Agentic AI at SUTD Library
 
 A static showcase of six applied AI, automation, and workflow projects from the SUTD Library. The page is a public port of an internal showcase: same copy, order, and interactions, with private links removed. It does not load analytics.
 

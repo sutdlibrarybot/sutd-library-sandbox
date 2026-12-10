@@ -18,7 +18,7 @@ const banned = [
 ];
 
 const required = [
-  "Applied AI at SUTD Library",
+  "Applied Agentic AI at SUTD Library",
   "The library's work, reimagined.",
   "Built for the work behind the library.",
   "Team Roster Manager",
