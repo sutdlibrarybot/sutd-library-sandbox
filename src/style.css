@@ -1171,3 +1171,14 @@ img { max-width: 100%; }
   -webkit-hyphens: auto;
   text-wrap: pretty;
 }
+
+/* Phones: narrow columns made justified text loose, so these go back to left-aligned.
+   The details write-up stays justified. */
+@media (max-width: 760px) {
+  .summary-text,
+  .summary-benefit,
+  .tile p,
+  .step .t {
+    text-align: left;
+  }
+}
