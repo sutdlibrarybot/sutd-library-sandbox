@@ -61,16 +61,16 @@
   }
   .summary-box::before { left: calc(20px * var(--s)); right: calc(20px * var(--s)); }
   .summary-meta { gap: calc(10px * var(--s)); }
-  .summary-meta .num { font-size: calc(11px * var(--s-label)); }
-  .summary-meta .chip { font-size: calc(11px * var(--s-label)); padding: calc(4px * var(--s)) calc(10px * var(--s)); }
+  .summary-meta .num { font-size: max(10px, calc(11px * var(--s-label))); }
+  .summary-meta .chip { font-size: max(10px, calc(11px * var(--s-label))); padding: calc(4px * var(--s)) calc(10px * var(--s)); }
   .summary-name {
     margin: calc(12px * var(--s)) 0 calc(8px * var(--s));
-    font-size: calc(22px * var(--s));
+    font-size: max(15px, calc(22px * var(--s)));
   }
-  .summary-text { font-size: calc(15px * var(--s)); }
+  .summary-text { font-size: max(13px, calc(15px * var(--s))); }
   .summary-benefit {
     margin-top: calc(10px * var(--s));
     padding-top: calc(10px * var(--s));
-    font-size: calc(13.5px * var(--s));
+    font-size: max(12px, calc(13.5px * var(--s)));
   }
 }
