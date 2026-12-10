@@ -455,7 +455,8 @@ function mount(root: HTMLElement): void {
     inner.style.animationDelay = `${90 + index * 70}ms`;
     line.append(h("span", { class: "word" }, inner));
   };
-  ["Applied", "Agentic", "AI", "at"].forEach((word, index) => addWord(lineA, word, index));
+  ["Applied", "Agentic", "AI"].forEach((word, index) => addWord(lineA, word, index));
+  addWord(lineB, "at", 3);
   addWord(lineB, "SUTD", 4, true);
   const library = h("span", { class: "word-in" }, h("span", { class: "accent-text" }, "Library"));
   library.style.animationDelay = `${90 + 5 * 70}ms`;
