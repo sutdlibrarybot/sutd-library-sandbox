@@ -1158,3 +1158,16 @@ img { max-width: 100%; }
     font-size: clamp(26px, 8.4vw, 32px);
   }
 }
+
+/* Justified body paragraphs (Zoe): prose only; headings, hero, badges, buttons,
+   marquee and story captions/hook words keep their alignment. */
+.summary-text,
+.summary-benefit,
+.tile p,
+.write,
+.step .t {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-wrap: pretty;
+}
