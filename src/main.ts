@@ -533,6 +533,9 @@ function mount(root: HTMLElement): void {
           { class: "meta summary-meta" },
         h("span", { class: "num" }, project.badge ? `${project.n} ·` : project.n),
           project.badge ? h("span", { class: "chip badge" }, project.badge) : null,
+          project.version
+            ? h("span", { class: "chip version summary-version" }, project.version.replace(/^Version\s+/i, "v."))
+            : null,
         ),
         project.links.length > 0
           ? h(

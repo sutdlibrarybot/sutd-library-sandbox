@@ -143,3 +143,8 @@
   margin-left: auto;
   pointer-events: auto;
 }
+
+/* Summary boxes use the short version form "v.N"; keep the "v." lowercase
+   even though .chip uppercases its text. Cards keep the full "Version N". */
+.summary-meta .chip.summary-version { text-transform: none; }
+

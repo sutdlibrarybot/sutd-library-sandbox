@@ -73,4 +73,10 @@
     padding-top: calc(10px * var(--s));
     font-size: max(12px, calc(13.5px * var(--s)));
   }
+
+  /* Summary top row: slightly tighter spacing so number + status + "v.N"
+     stay on one line beside the Open button (desktop/laptop only). */
+  .summary-top { gap: 4px; }
+  .summary-meta { gap: 4px; }
+  .summary-meta .chip { padding-left: calc(7px * var(--s)); padding-right: calc(7px * var(--s)); }
 }
