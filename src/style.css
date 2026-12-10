@@ -1182,3 +1182,12 @@ img { max-width: 100%; }
     text-align: left;
   }
 }
+
+/* Header always on two lines (Zoe): "Applied Agentic AI" / "at SUTD Library". */
+.hero h1.reveal-title {
+  flex-wrap: wrap;
+  row-gap: 0.04em;
+}
+.hero h1.reveal-title .headline-line {
+  flex: 0 0 100%;
+}
