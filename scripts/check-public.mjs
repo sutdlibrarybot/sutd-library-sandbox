@@ -64,8 +64,13 @@ for (const needle of required) {
 
 const links = corpus.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/g) ?? [];
 const uniqueLinks = [...new Set(links)];
-if (uniqueLinks.length !== 3) {
-  console.error(`Expected 3 public Apps Script links under ${root}, found ${uniqueLinks.length}`);
+if (uniqueLinks.length !== 2) {
+  console.error(`Expected 2 public Apps Script links under ${root}, found ${uniqueLinks.length}`);
+  failed = true;
+}
+
+if (!corpus.includes("https://sutdlibrarybot.github.io/sutdhumanlibrary/")) {
+  console.error(`Missing SUTD Human Library link under ${root}`);
   failed = true;
 }
 

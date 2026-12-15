@@ -42,7 +42,7 @@ export interface Shot {
 const FACULTY_CHAT =
   "https://script.google.com/macros/s/AKfycbysyrHZJsZznC4FegW2c5N-353MW1q0KnQA3-ir4A7vPvDtVchcqOueqeLEXlEMaeJi/exec";
 const KNOWLEDGE_MAP =
-  "https://script.google.com/macros/s/AKfycbwBFzBOey438yJuOFKzIjIfD-BLWOp3U03HzJ11usAu7sOymPbmbltKbiUzfkRDTy7s/exec";
+  "https://sutdlibrarybot.github.io/sutdhumanlibrary/";
 const ROSTER_APP =
   "https://script.google.com/macros/s/AKfycbwLA079Imp-k2ihy2pcsQ79azC7aK_e9SlwNbBlPDf6zc5A8VheEvXoL49baMkIOxla/exec";
 
