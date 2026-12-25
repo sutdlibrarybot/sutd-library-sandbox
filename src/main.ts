@@ -465,7 +465,7 @@ function mount(root: HTMLElement): void {
   const heroCopy = h(
     "div",
     { class: "hero-copy" },
-    h("div", { class: "eyebrow rise" }, "SUTD LIBRARY · PROJECTS · 2026"),
+    h("div", { class: "eyebrow rise" }, "SUTD LIBRARY · PROJECTS"),
     title,
     h("p", { class: "lede rise d2" }, "The library's work, reimagined."),
     h("div", { class: "hero-meta rise d3" }, "6 PROJECTS · AGENTIC AI · AUTOMATION · WORKFLOW"),
